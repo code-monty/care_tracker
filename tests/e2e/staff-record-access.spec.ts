@@ -29,9 +29,9 @@ test("Staff can view records and submit only an assigned task", async ({ page })
     if (profilesError) throw profilesError;
     const { error: attorneyError } = await admin.from("attorneys").insert({ id: attorneyId, full_name: `Fake Lawyer ${suffix}`, contact_no: "0912-345-6789", email: `lawyer-${suffix}@example.test` });
     if (attorneyError) throw attorneyError;
-    const { error: clientError } = await admin.from("clients").insert({ id: clientId, full_name: clientName, birthdate: "1990-01-01", sex: "Female", contact_no: "0912-345-6789", email: `client-${suffix}@example.test`, address: "Fake address", attorney_id: attorneyId, created_by: staffId });
+    const { error: clientError } = await admin.from("clients").insert({ id: clientId, full_name: clientName, birthdate: "1990-01-01", sex: "Female", birthplace: "Manila", contact_no: "0912-345-6789", email: `client-${suffix}@example.test`, address: "Fake address", attorney_id: attorneyId, created_by: staffId });
     if (clientError) throw clientError;
-    const { error: respondentError } = await admin.from("respondents").insert({ client_id: clientId, full_name: `Fake Respondent ${suffix}`, birthdate: "1991-01-01", sex: "Male", contact_no: "0912-345-6789", email: `respondent-${suffix}@example.test`, address: "Fake address" });
+    const { error: respondentError } = await admin.from("respondents").insert({ client_id: clientId, full_name: `Fake Respondent ${suffix}`, birthdate: "1991-01-01", sex: "Male", birthplace: "Quezon City", contact_no: "0912-345-6789", email: `respondent-${suffix}@example.test`, address: "Fake address" });
     if (respondentError) throw respondentError;
     const { error: tasksError } = await admin.from("tasks").insert([
       { id: myTaskId, client_id: clientId, title: myTask, assigned_to: staffId, due_date: "2026-11-01", created_by: staffId },

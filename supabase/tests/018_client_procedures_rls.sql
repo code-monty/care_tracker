@@ -11,7 +11,7 @@ update public.profiles set full_name='Fake Proc Secretary',role='secretary',stat
 update public.profiles set full_name='Fake Proc Staff',role='staff',status='active' where id='b1000000-0000-0000-0000-000000000003';
 update public.profiles set role='staff',status='disabled' where id='b1000000-0000-0000-0000-000000000004';
 insert into public.attorneys(id,full_name,contact_no,email) values ('b2000000-0000-0000-0000-000000000001','Fake Proc Lawyer','0912-345-6789','proc-lawyer@example.test');
-insert into public.clients(id,full_name,birthdate,sex,contact_no,email,address,attorney_id,created_by) values ('b3000000-0000-0000-0000-000000000001','Fake Proc Client','1990-01-01','Male','0912-345-6789','proc-client@example.test','Fake address','b2000000-0000-0000-0000-000000000001','b1000000-0000-0000-0000-000000000001');
+insert into public.clients(id,full_name,birthdate,sex,birthplace,contact_no,email,address,attorney_id,created_by) values ('b3000000-0000-0000-0000-000000000001','Fake Proc Client','1990-01-01','Male','Manila','0912-345-6789','proc-client@example.test','Fake address','b2000000-0000-0000-0000-000000000001','b1000000-0000-0000-0000-000000000001');
 
 -- 1-2: Auto-seeding 6 procedures on client insert
 select is((select count(*) from public.client_procedures where client_id='b3000000-0000-0000-0000-000000000001')::int, 6, 'Client insert seeds all 6 procedures');

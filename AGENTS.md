@@ -199,6 +199,8 @@ Key relationships: a client has **one** respondent and **one** attorney; an atto
 
 The petitioner/client and respondent each have a separate `sex` value: Male, Female, Non-Binary, or Prefer not to Say. New records require both selections; pre-existing null values stay null until edited and do not block unrelated edits or restoration. The client detail page labels null as Not recorded. Only Admin and Secretary may edit these fields.
 
+The petitioner/client and respondent also each have `birthplace` and `facebook_account` text fields (up to 200 characters). New records require `birthplace` for both people; pre-existing null values stay null (`Not recorded` on the client detail page) until edited, while recorded values cannot be cleared back to blank. `facebook_account` is optional free text (accepting a name, handle, or profile link), normalizes blank values to null, and displays `Not provided` when omitted. Only Admin and Secretary may edit these fields.
+
 | ID | Rule |
 |---|---|
 | BR-01 | Deadline status is computed in a `deadline_status` view: **Overdue** if due date is before today and not done; **Due Soon** if due within N days (default 3, inclusive, configurable); otherwise **Upcoming**. |

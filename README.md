@@ -76,6 +76,8 @@ Staff can view shared clients, attorneys, appointments, and tasks. Admin and Sec
 
 Add Client records separate Sex values for the petitioner and respondent. Both require Male, Female, Non-Binary, or Prefer not to Say. Existing records with no value show Not recorded and remain editable; Admin and Secretary can fill these values later in Edit Client.
 
+Add Client also requires Birthplace for both the petitioner and respondent, while Facebook account is an optional free-text field (name, username, or profile link) for each person. Pre-existing records without a recorded birthplace display `Not recorded` and remain editable without filling it; once recorded, birthplace cannot be cleared. Blank Facebook account values display `Not provided`. Only Admin and Secretary can edit these fields.
+
 Add Client requires petitioner and respondent birthdates that calculate to at least 1 year old in Asia/Manila. Edit Client applies the same rule when either birthdate changes; an existing under-one birthdate may remain unchanged while other details are edited.
 
 Admin and Secretary can archive an attorney after all non-archived linked clients have been reassigned or archived. Archived clients keep their attorney link until restored. When Admin restores a client whose attorney is archived, the client becomes temporarily unassigned and the former link appears in read-only attorney history. Restoring the attorney later does not relink the client. Admin and Secretary can save other client edits while unassigned, then use Edit Client to add a new attorney or select an available one. New clients still require an attorney. Only Admin can restore attorneys or clients.

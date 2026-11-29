@@ -35,8 +35,8 @@ test("saved clients and appointments survive reload and appear on dashboard", as
   await page.getByRole("button", { name: "Add Clients" }).click();
   const name = `Fake Client ${suffix}`;
   const fields: Record<string, string> = {
-    "client-petitionerName": name, "client-petitionerBirthdate": "1990-01-01", "client-petitionerContact": "0912-345-6789", "client-petitionerEmail": `client-${suffix}@example.test`, "client-petitionerAddress": "Fake address",
-    "client-respondentName": `Fake Respondent ${suffix}`, "client-respondentBirthdate": "1991-01-01", "client-respondentContact": "0912-345-6789", "client-respondentEmail": `respondent-${suffix}@example.test`, "client-respondentAddress": "Fake address",
+    "client-petitionerName": name, "client-petitionerBirthdate": "1990-01-01", "client-petitionerBirthplace": "Manila", "client-petitionerContact": "0912-345-6789", "client-petitionerEmail": `client-${suffix}@example.test`, "client-petitionerAddress": "Fake address",
+    "client-respondentName": `Fake Respondent ${suffix}`, "client-respondentBirthdate": "1991-01-01", "client-respondentBirthplace": "Quezon City", "client-respondentContact": "0912-345-6789", "client-respondentEmail": `respondent-${suffix}@example.test`, "client-respondentAddress": "Fake address",
   };
   for (const [id, value] of Object.entries(fields)) await page.locator(`#${id}`).fill(value);
   await page.getByRole("button", { name: "Add Attorney" }).click();

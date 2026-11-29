@@ -39,11 +39,13 @@ test("client and respondent sex is required, saved, editable, and survives reloa
       await page.getByRole("button", { name: "Add Clients" }).click();
       await page.locator("#client-petitionerName").fill(name);
       await page.locator("#client-petitionerBirthdate").fill("1990-01-01");
+      await page.locator("#client-petitionerBirthplace").fill("Manila");
       await page.locator("#client-petitionerContact").fill("0912-345-6789");
       await page.locator("#client-petitionerEmail").fill(`petitioner-${index}-${suffix}@example.test`);
       await page.locator("#client-petitionerAddress").fill("Fake address");
       await page.locator("#client-respondentName").fill(`Fake Respondent ${index} ${suffix}`);
       await page.locator("#client-respondentBirthdate").fill("1991-01-01");
+      await page.locator("#client-respondentBirthplace").fill("Quezon City");
       await page.locator("#client-respondentContact").fill("0912-345-6789");
       await page.locator("#client-respondentEmail").fill(`respondent-${index}-${suffix}@example.test`);
       await page.locator("#client-respondentAddress").fill("Fake address");

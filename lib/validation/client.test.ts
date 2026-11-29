@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ageFromBirthdate, birthdateAllowsAgeOne, clientFieldSchemas, editedBirthdateIsAllowed, latestBirthdateForAgeOne } from "./client";
+import { addClientSchema, ageFromBirthdate, birthdateAllowsAgeOne, clientFieldSchemas, editClientSchema, editedBirthdateIsAllowed, editedBirthplaceIsAllowed, latestBirthdateForAgeOne } from "./client";
 
 afterEach(() => vi.useRealTimers());
 
@@ -29,5 +29,54 @@ describe("client minimum age", () => {
     expect(birthdateAllowsAgeOne("2027-02-28", "2028-02-29")).toBe(true);
     expect(birthdateAllowsAgeOne("2024-02-29", "2025-02-28")).toBe(false);
     expect(birthdateAllowsAgeOne("2024-02-29", "2025-03-01")).toBe(true);
+  });
+});
+
+describe("client birthplace and facebook account", () => {
+  const baseClient = {
+    petitionerName: "Fake Petitioner",
+    petitionerBirthdate: "1990-01-01",
+    petitionerSex: "Male",
+    petitionerBirthplace: "Mandaluyong City",
+    petitionerContact: "0912-345-6789",
+    petitionerEmail: "petitioner@example.test",
+    petitionerFacebook: "",
+    petitionerAddress: "Fake address",
+    attorneyName: "Fake Attorney",
+    attorneyContact: "0912-345-6789",
+    attorneyEmail: "attorney@example.test",
+    respondentName: "Fake Respondent",
+    respondentBirthdate: "1991-01-01",
+    respondentSex: "Female",
+    respondentBirthplace: "Quezon City",
+    respondentContact: "0912-345-6789",
+    respondentEmail: "respondent@example.test",
+    respondentFacebook: "  https://facebook.com/fake.respondent  ",
+    respondentAddress: "Fake address",
+  };
+
+  it("requires birthplace on add and normalizes optional facebook account", () => {
+    const parsed = addClientSchema.parse(baseClient);
+    expect(parsed.petitionerBirthplace).toBe("Mandaluyong City");
+    expect(parsed.petitionerFacebook).toBeNull();
+    expect(parsed.respondentFacebook).toBe("https://facebook.com/fake.respondent");
+
+    expect(addClientSchema.safeParse({ ...baseClient, petitionerBirthplace: "   " }).success).toBe(false);
+    expect(addClientSchema.safeParse({ ...baseClient, respondentBirthplace: "" }).success).toBe(false);
+    expect(clientFieldSchemas.petitionerBirthplace.safeParse("A".repeat(201)).success).toBe(false);
+    expect(clientFieldSchemas.petitionerFacebook.safeParse("A".repeat(201)).success).toBe(false);
+  });
+
+  it("preserves legacy null birthplace on edit while blocking clearing a recorded birthplace", () => {
+    expect(editedBirthplaceIsAllowed(null, null)).toBe(true);
+    expect(editedBirthplaceIsAllowed("", null)).toBe(true);
+    expect(editedBirthplaceIsAllowed("Pasig City", null)).toBe(true);
+    expect(editedBirthplaceIsAllowed(null, "Manila")).toBe(false);
+    expect(editedBirthplaceIsAllowed("   ", "Manila")).toBe(false);
+    expect(editedBirthplaceIsAllowed("Makati City", "Manila")).toBe(true);
+
+    const legacyEdit = editClientSchema.parse({ ...baseClient, petitionerBirthplace: "", respondentBirthplace: null });
+    expect(legacyEdit.petitionerBirthplace).toBeNull();
+    expect(legacyEdit.respondentBirthplace).toBeNull();
   });
 });

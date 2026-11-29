@@ -30,7 +30,11 @@ export default function AddClientDialog({ onSave, existingClients, attorneys }: 
       setTouched(Object.fromEntries(Object.keys(clientFieldSchemas).map((key) => [key, true])));
       setFormError("Check the highlighted fields before saving.");
       const invalidFields = new Set(result.error.issues.map((issue) => issue.path[0]));
-      const formOrder: ClientField[] = ["petitionerName", "petitionerBirthdate", "petitionerSex", "petitionerContact", "petitionerEmail", "petitionerAddress", "respondentName", "respondentBirthdate", "respondentSex", "respondentContact", "respondentEmail", "respondentAddress", "attorneyName", "attorneyContact", "attorneyEmail"];
+      const formOrder: ClientField[] = [
+        "petitionerName", "petitionerBirthdate", "petitionerSex", "petitionerBirthplace", "petitionerContact", "petitionerEmail", "petitionerFacebook", "petitionerAddress",
+        "respondentName", "respondentBirthdate", "respondentSex", "respondentBirthplace", "respondentContact", "respondentEmail", "respondentFacebook", "respondentAddress",
+        "attorneyName", "attorneyContact", "attorneyEmail",
+      ];
       const firstInvalid = formOrder.find((key) => invalidFields.has(key));
       if (typeof firstInvalid === "string") requestAnimationFrame(() => dialogRef.current?.querySelector<HTMLElement>(`#client-${firstInvalid}`)?.focus());
       return;
@@ -46,7 +50,8 @@ export default function AddClientDialog({ onSave, existingClients, attorneys }: 
     finally { setSaving(false); }
   }
 
-  function field(key: ClientField, label: string, options: { type?: string; placeholder?: string; multiline?: boolean; autoFocus?: boolean } = {}) {
+  function field(key: ClientField, label: string, options: { type?: string; placeholder?: string; multiline?: boolean; autoFocus?: boolean; required?: boolean; maxLength?: number } = {}) {
+    const required = options.required ?? true;
     const result = clientFieldSchemas[key].safeParse(values[key]);
     const error = touched[key] && !result.success ? result.error.issues[0]?.message : undefined;
     const id = `client-${key}`;
@@ -57,10 +62,11 @@ export default function AddClientDialog({ onSave, existingClients, attorneys }: 
       onBlur: () => setTouched((current) => ({ ...current, [key]: true })),
       "aria-invalid": Boolean(error) as boolean,
       "aria-describedby": error ? `${id}-error` : undefined,
-      required: true,
+      required,
+      maxLength: options.maxLength,
     };
     return <div className={styles.formField} key={key}>
-      <label htmlFor={id}>{label} <span aria-hidden="true">*</span></label>
+      <label htmlFor={id}>{label}{required && <> <span aria-hidden="true">*</span></>}</label>
       {options.multiline ? <textarea {...shared} rows={2} placeholder={options.placeholder} /> : <input {...shared} type={options.type ?? "text"} placeholder={options.placeholder} autoFocus={options.autoFocus} max={options.type === "date" ? latestBirthdateForAgeOne() : undefined} />}
       {error && <small className={styles.fieldError} id={`${id}-error`}>{error}</small>}
     </div>;
@@ -77,8 +83,10 @@ export default function AddClientDialog({ onSave, existingClients, attorneys }: 
       {field(birthdateKey, "Birthdate", { type: "date" })}
       <div className={styles.formField}><label htmlFor={`${prefix}-age`}>Age</label><input id={`${prefix}-age`} type="text" value={age === null || age < 1 ? "" : String(age)} placeholder="Calculated from birthdate" readOnly aria-readonly="true" /></div>
       <div className={styles.formField}><label htmlFor={`client-${sexKey}`}>Sex <span aria-hidden="true">*</span></label><select id={`client-${sexKey}`} required value={values[sexKey]} onChange={(event) => { setValues((current) => ({ ...current, [sexKey]: event.target.value })); setFormError(""); }} onBlur={() => setTouched((current) => ({ ...current, [sexKey]: true }))} aria-invalid={Boolean(sexError)} aria-describedby={sexError ? `client-${sexKey}-error` : undefined}><option value="">Select sex</option>{sexOptions.map((option) => <option key={option} value={option}>{option}</option>)}</select>{sexError && <small className={styles.fieldError} id={`client-${sexKey}-error`}>{sexError}</small>}</div>
+      {field(`${prefix}Birthplace`, "Birthplace", { placeholder: "City / Municipality, Province", maxLength: 200 })}
       {field(`${prefix}Contact`, "Contact number", { type: "tel", placeholder: "09XX-XXX-XXXX" })}
       {field(`${prefix}Email`, "Email address", { type: "email", placeholder: "name@example.com" })}
+      {field(`${prefix}Facebook`, "Facebook account", { placeholder: "Name, username, or profile link (optional)", required: false, maxLength: 200 })}
       <div className={styles.wide}>{field(`${prefix}Address`, "Full residential address", { multiline: true, placeholder: "Street, Barangay, City, Province" })}</div>
     </div>;
   }
