@@ -15,6 +15,7 @@ import {
   isPresetSessionLabel,
   suggestNextSessionLabel,
 } from "@/lib/rules/sessions";
+import { useConfirm } from "@/components/confirm-provider";
 import { useToast } from "@/components/toast-provider";
 import styles from "./client-sessions.module.css";
 
@@ -177,6 +178,7 @@ function SessionDialog({
 }
 
 export default function ClientSessions({ clientId }: { clientId: string }) {
+  const confirm = useConfirm();
   const { showToast } = useToast();
   const [sessions, setSessions] = useState<ClientSession[]>([]);
   const [role, setRole] = useState("");
@@ -258,7 +260,14 @@ export default function ClientSessions({ clientId }: { clientId: string }) {
   }
 
   async function handleDelete(session: ClientSession) {
-    if (!window.confirm(`Delete "${session.sessionLabel}" (${formatSessionDate(session.sessionDate)})?`)) {
+    const confirmed = await confirm({
+      title: "Delete session date",
+      description: "This recorded session date will be permanently removed.",
+      subject: `${session.sessionLabel} · ${formatSessionDate(session.sessionDate)}`,
+      confirmLabel: "Delete session",
+      tone: "danger",
+    });
+    if (!confirmed) {
       return;
     }
     setDeletingId(session.id);

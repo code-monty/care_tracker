@@ -59,8 +59,8 @@ test("Admin returns Staff work with feedback and approves its resubmission", asy
     await expect(adminPage.getByRole("row", { name: new RegExp(title) }).getByRole("button", { name: "Mark Done" })).toHaveCount(0);
     await page.goto(`/deadlines?client=${clientId}`);
     const staffRow = page.getByRole("row", { name: new RegExp(title) });
-    page.once("dialog", (dialog) => dialog.accept());
     await staffRow.getByRole("button", { name: "Submit for approval" }).click();
+    await page.getByRole("dialog", { name: "Submit task for approval" }).getByRole("button", { name: "Submit for approval" }).click();
     await expect(staffRow.getByText("Awaiting approval")).toBeVisible();
     await page.goto(`/clients/${clientId}`);
     const clientTasks = page.getByRole("region", { name: "Tasks table" });
@@ -150,8 +150,8 @@ test("Admin returns Staff work with feedback and approves its resubmission", asy
     await historyDialog.getByRole("button", { name: "Close history" }).click();
     await adminPage.getByRole("row", { name: new RegExp(title) }).getByRole("button", { name: `Edit ${title}` }).click();
     const editDialog = adminPage.getByRole("dialog").filter({ has: adminPage.getByRole("heading", { name: "Edit Task" }) });
-    adminPage.once("dialog", (dialog) => dialog.accept());
     await editDialog.getByRole("button", { name: "Delete task" }).click();
+    await adminPage.getByRole("dialog", { name: "Delete task" }).getByRole("button", { name: "Delete task" }).click();
     await expect(adminPage.getByRole("status").getByText("Task archived.")).toBeVisible();
     await expect(adminPage.getByRole("row", { name: new RegExp(title) })).toHaveCount(0);
     await page.reload();

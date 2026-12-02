@@ -16,6 +16,7 @@ import AddClientAppointmentDialog from "./add-appointment-dialog";
 import ClientProcedures from "@/components/client-procedures";
 import ClientSessions from "@/components/client-sessions";
 import RecordNotes from "@/components/record-notes";
+import { useConfirm } from "@/components/confirm-provider";
 import { useToast } from "@/components/toast-provider";
 
 function displayDate(value: string) {
@@ -29,6 +30,7 @@ function Detail({ label, value }: { label: string; value: string | number | null
 export default function ClientDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { clients, attorneys, setStatus, editClient, archiveClient, role } = useClientStore();
+  const confirm = useConfirm();
   const { showToast } = useToast();
   const router = useRouter();
   const [editing, setEditing] = useState(false);
@@ -60,7 +62,7 @@ export default function ClientDetailPage() {
 
   return <main className={styles.page}>
     <Link className={styles.backLink} href="/clients"><ArrowLeft size={17} aria-hidden="true" />Back to Clients</Link>
-    <div className={styles.heading}><div><h1>Client Information</h1><div className={actionStyles.toolbar}>{role !== "staff" && <button className={actionStyles.recordButton} type="button" onClick={() => setEditing(true)}>Edit client</button>}{role === "admin" && <button className={actionStyles.dangerButton} type="button" disabled={archiving} onClick={async () => { if (!window.confirm("Archive this client? The record will be hidden from active lists and can be restored by an Admin.")) return; setArchiving(true); setActionError(""); try { await archiveClient(id); showToast("Client archived."); router.push("/clients"); } catch (error) { setActionError(error instanceof Error ? error.message : "Unable to archive client."); } finally { setArchiving(false); } }}>Archive client</button>}</div></div>{role === "secretary" && <button className={styles.addAppointment} type="button" onClick={() => setAddingAppointment(true)}><Plus size={18} aria-hidden="true" /> Add Appointment</button>}</div>
+    <div className={styles.heading}><div><h1>Client Information</h1><div className={actionStyles.toolbar}>{role !== "staff" && <button className={actionStyles.recordButton} type="button" onClick={() => setEditing(true)}>Edit client</button>}{role === "admin" && <button className={actionStyles.dangerButton} type="button" disabled={archiving} onClick={async () => { const confirmed = await confirm({ title: "Archive client", description: "The record will be hidden from active lists and can be restored later by an Admin.", subject: client.petitionerName, confirmLabel: "Archive client", tone: "danger" }); if (!confirmed) return; setArchiving(true); setActionError(""); try { await archiveClient(id); showToast("Client archived."); router.push("/clients"); } catch (error) { setActionError(error instanceof Error ? error.message : "Unable to archive client."); } finally { setArchiving(false); } }}>Archive client</button>}</div></div>{role === "secretary" && <button className={styles.addAppointment} type="button" onClick={() => setAddingAppointment(true)}><Plus size={18} aria-hidden="true" /> Add Appointment</button>}</div>
     {actionError && <p role="alert" className={actionStyles.error}>{actionError}</p>}
     {editing && <EditClientDialog client={client} attorneys={attorneys} onSave={async (input, choice) => { await editClient(id, input, choice); showToast("Client updated successfully."); }} onClose={() => setEditing(false)} />}
     {addingAppointment && role === "secretary" && <AddClientAppointmentDialog clientId={client.id} clientName={client.petitionerName} onClose={() => setAddingAppointment(false)} onSaved={() => showToast("Appointment added successfully.")} />}

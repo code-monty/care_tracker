@@ -14,6 +14,7 @@ import {
   type NoteReply,
   type RecordNote,
 } from "@/lib/actions/notes";
+import { useConfirm } from "@/components/confirm-provider";
 import { useToast } from "@/components/toast-provider";
 import styles from "./record-notes.module.css";
 
@@ -30,6 +31,7 @@ function Attribution({ entry, reply = false }: { entry: NoteReply; reply?: boole
 }
 
 export default function RecordNotes({ target }: { target: Target }) {
+  const confirm = useConfirm();
   const { showToast } = useToast();
   const { kind, id } = target;
   const [notes, setNotes] = useState<RecordNote[]>([]);
@@ -111,7 +113,13 @@ export default function RecordNotes({ target }: { target: Target }) {
 
   async function removeNote(note: RecordNote) {
     if (note.replies.length > 0) { setError("Cannot delete a note that has replies."); return; }
-    if (!window.confirm("Delete this note?")) return;
+    const confirmed = await confirm({
+      title: "Delete note",
+      description: "This note will be permanently removed.",
+      confirmLabel: "Delete note",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     setPendingDeleteId(note.id); setError("");
     try {
       const result = await deleteRecordNote(target, note.id);
@@ -136,7 +144,13 @@ export default function RecordNotes({ target }: { target: Target }) {
   }
 
   async function removeReply(noteId: string, replyId: string) {
-    if (!window.confirm("Delete this reply?")) return;
+    const confirmed = await confirm({
+      title: "Delete reply",
+      description: "This reply will be permanently removed.",
+      confirmLabel: "Delete reply",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     setPendingDeleteId(replyId); setError("");
     try {
       const result = await deleteRecordNoteReply(target, noteId, replyId);

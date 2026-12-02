@@ -76,8 +76,8 @@ test("Staff can view records and submit only an assigned task", async ({ page })
       await expect(others).toHaveCount(0);
       await expect(page.getByText(/Showing 1.*of 1 tasks/)).toBeVisible();
       await expect(page.getByRole("button", { name: `Edit ${myTask}` })).toHaveCount(0);
-      page.once("dialog", (confirmation) => confirmation.accept());
       await mine.getByRole("button", { name: "Submit for approval" }).click();
+      await page.getByRole("dialog", { name: "Submit task for approval" }).getByRole("button", { name: "Submit for approval" }).click();
       await expect(page.getByRole("row", { name: new RegExp(myTask) }).getByText("Awaiting approval")).toBeVisible();
       const { data: submitted } = await admin.from("tasks").select("status").eq("id", myTaskId).single();
       expect(submitted?.status).toBe("awaiting_approval");

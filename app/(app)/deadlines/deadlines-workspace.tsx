@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Check, ChevronLeft, ChevronRight, ClipboardList, Plus, Search, X } from "lucide-react";
 import { archiveTask, completeTask, deadlinesForPage, reviewTask, saveTask, submitTaskForApproval } from "@/lib/actions/records";
 import { manilaToday, type DeadlineRecord, type DeadlineStatus } from "@/lib/rules/deadlines";
+import { useConfirm } from "@/components/confirm-provider";
 import styles from "./deadlines.module.css";
 
 type ClientChoice = { id: string; name: string };
@@ -14,6 +15,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila"
 const showDate = (value: string) => dateFormatter.format(new Date(`${value}T12:00:00+08:00`));
 
 export default function DeadlinesWorkspace({ initialTasks, clients, staff, initialClientId, currentUserId, role }: { initialTasks: DeadlineRecord[]; clients: ClientChoice[]; staff: PersonnelChoice[]; initialClientId?: string; currentUserId: string; role: "admin" | "secretary" | "staff" }) {
+  const confirm = useConfirm();
   const canManage = role !== "staff";
   const [tasks, setTasks] = useState(initialTasks);
   const [search, setSearch] = useState("");
@@ -70,7 +72,15 @@ export default function DeadlinesWorkspace({ initialTasks, clients, staff, initi
     finally { setBusy(false); }
   }
   async function deleteTask() {
-    if (!editing || role !== "admin" || !window.confirm(`Delete “${editing.title}”? The task will be archived and can be restored by an Admin.`)) return;
+    if (!editing || role !== "admin") return;
+    const confirmed = await confirm({
+      title: "Delete task",
+      description: "The task will be archived and can be restored later by an Admin.",
+      subject: editing.title,
+      confirmLabel: "Delete task",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     setBusy(true); setNotice("");
     try { await archiveTask(editing.id); setTasks(await deadlinesForPage()); dialog.current?.close(); setNotice("Task archived."); }
     catch (error) { setNotice(error instanceof Error ? error.message : "Unable to archive task."); }
@@ -78,7 +88,22 @@ export default function DeadlinesWorkspace({ initialTasks, clients, staff, initi
   }
   async function advanceTask(task: DeadlineRecord) {
     if (role === "staff" && task.status === "needs_changes") { openResubmission(task); return; }
-    if (!window.confirm(role === "staff" ? `Submit “${task.title}” for Admin approval?` : `Mark “${task.title}” done?`)) return;
+    const confirmed = await confirm(role === "staff"
+      ? {
+          title: "Submit task for approval",
+          description: "An Admin will review this task before it is marked done.",
+          subject: task.title,
+          confirmLabel: "Submit for approval",
+          tone: "primary",
+        }
+      : {
+          title: "Mark task done",
+          description: "This task will be marked completed and removed from open deadlines.",
+          subject: task.title,
+          confirmLabel: "Mark done",
+          tone: "primary",
+        });
+    if (!confirmed) return;
     setBusy(true); setNotice("");
     try { if (role === "staff") await submitTaskForApproval(task.id); else await completeTask(task.id); setTasks(await deadlinesForPage()); setNotice(role === "staff" ? "Task sent for Admin approval." : "Task marked done."); }
     catch { setNotice("Unable to update task."); }

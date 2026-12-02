@@ -101,7 +101,6 @@ test("Admin manages users and temporary passwords require a change", async ({ pa
       await expect(staffPage).toHaveURL(/\/dashboard/);
     } finally { await staffContext.close(); }
 
-    page.on("dialog", (dialog) => dialog.accept());
     await page.getByRole("textbox", { name: "Search users" }).fill(targetEmail);
     const row = page.getByRole("row", { name: new RegExp(targetEmail) });
     await row.getByRole("button", { name: "Edit" }).click();
@@ -110,18 +109,29 @@ test("Admin manages users and temporary passwords require a change", async ({ pa
     await edit.getByLabel("Email address").fill(revisedEmail);
     await edit.getByLabel("Role").selectOption("admin");
     await edit.getByRole("button", { name: "Save changes" }).click();
+    const roleConfirm = page.getByRole("dialog", { name: "Change user role" });
+    await expect(roleConfirm).toBeVisible();
+    await roleConfirm.getByRole("button", { name: "Change role" }).click();
     await expect(edit).toBeHidden({ timeout: 30_000 });
     await page.getByRole("textbox", { name: "Search users" }).fill(revisedEmail);
     const revisedRow = page.getByRole("row", { name: new RegExp(revisedEmail) });
     await expect(revisedRow.getByText("Admin", { exact: true })).toBeVisible();
     await revisedRow.getByRole("button", { name: "Reset password" }).click();
+    const resetConfirm = page.getByRole("dialog", { name: "Reset password" });
+    await expect(resetConfirm).toBeVisible();
+    await resetConfirm.getByRole("button", { name: "Cancel" }).click();
+    await expect(resetConfirm).toBeHidden();
+    await revisedRow.getByRole("button", { name: "Reset password" }).click();
+    await page.getByRole("dialog", { name: "Reset password" }).getByRole("button", { name: "Reset password" }).click();
     await expect(page.getByRole("status").filter({ hasText: "Temporary password sent to the user's registered email." })).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole("dialog", { name: "Temporary password" })).toBeHidden();
     const resetPassword = await latestTemporaryPasswordFor(request, revisedEmail);
     expect(resetPassword).toMatch(/^[A-HJ-NP-Za-km-z2-9!@#$%]{10}$/);
     await revisedRow.getByRole("button", { name: "Deactivate" }).click();
+    await page.getByRole("dialog", { name: "Deactivate user" }).getByRole("button", { name: "Deactivate" }).click();
     await expect(revisedRow.getByText("Disabled")).toBeVisible({ timeout: 30_000 });
     await revisedRow.getByRole("button", { name: "Reactivate" }).click();
+    await page.getByRole("dialog", { name: "Reactivate user" }).getByRole("button", { name: "Reactivate" }).click();
     await expect(revisedRow.getByText("Active")).toBeVisible({ timeout: 30_000 });
     const { data: authUser } = await admin.auth.admin.getUserById(staffId);
     expect(authUser.user?.email).toBe(revisedEmail);
@@ -134,6 +144,7 @@ test("Admin manages users and temporary passwords require a change", async ({ pa
     await page.getByRole("textbox", { name: "Search users" }).fill(pendingEmail);
     const pendingRow = page.getByRole("row", { name: new RegExp(pendingEmail) });
     await pendingRow.getByRole("button", { name: "Approve" }).click();
+    await page.getByRole("dialog", { name: "Approve user" }).getByRole("button", { name: "Approve" }).click();
     await expect(pendingRow.getByText("Active")).toBeVisible({ timeout: 30_000 });
 
     for (const viewport of [{ width: 768, height: 1024 }, { width: 390, height: 740 }]) {

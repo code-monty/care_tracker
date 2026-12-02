@@ -26,8 +26,6 @@ test("Admin and Secretary can pin, reply, edit, and delete notes according to ro
   const { error: respondentError } = await db.from("respondents").insert({ client_id: client.id, full_name: `Fake Role Respondent ${suffix}`, birthdate: "1991-01-01", sex: "Female", contact_no: "0912-345-6789", email: `role-respondent-${suffix}@example.test`, address: "Fake address" });
   if (respondentError) throw respondentError;
 
-  page.on("dialog", (dialog) => dialog.accept());
-
   async function login(account: typeof accounts[number], browserPage: Page) {
     await browserPage.context().clearCookies();
     await browserPage.goto("/login");
@@ -93,9 +91,11 @@ test("Admin and Secretary can pin, reply, edit, and delete notes according to ro
   const adminViewCard = adminAttorneyNotes.locator("article").filter({ hasText: `Fake Secretary note edited ${suffix}` });
   await expect(adminViewCard.getByRole("button", { name: "Delete note" })).toBeDisabled();
   await adminViewCard.getByRole("button", { name: "Delete reply" }).click();
+  await page.getByRole("dialog", { name: "Delete reply" }).getByRole("button", { name: "Delete reply" }).click();
   await expect(adminViewCard.getByText(`Fake Secretary reply ${suffix}`)).toHaveCount(0, { timeout: 30_000 });
   await expect(adminViewCard.getByRole("button", { name: "Delete note" })).toBeEnabled();
   await adminViewCard.getByRole("button", { name: "Delete note" }).click();
+  await page.getByRole("dialog", { name: "Delete note" }).getByRole("button", { name: "Delete note" }).click();
   await expect(adminAttorneyNotes.getByText(`Fake Secretary note edited ${suffix}`)).toHaveCount(0, { timeout: 30_000 });
 
   await db.from("clients").update({ is_archived: true }).eq("id", client.id);

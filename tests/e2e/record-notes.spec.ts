@@ -23,8 +23,6 @@ test("Staff can add, edit, and delete separate client and attorney notes and rep
   const { error: respondentError } = await db.from("respondents").insert({ client_id: client.id, full_name: `Fake Respondent ${suffix}`, birthdate: "1991-01-01", sex: "Female", contact_no: "0912-345-6789", email: `notes-respondent-${suffix}@example.test`, address: "Fake address" });
   if (respondentError) throw respondentError;
 
-  page.on("dialog", (dialog) => dialog.accept());
-
   await page.goto("/login");
   await page.getByLabel("Email address").fill(email);
   await page.locator("#password").fill(password);
@@ -69,6 +67,7 @@ test("Staff can add, edit, and delete separate client and attorney notes and rep
   await secondClientCard.getByRole("button", { name: "Unpin note" }).click();
   await expect(clientNotes.locator("article").first()).toContainText(`Fake client note edited ${suffix}`, { timeout: 30_000 });
   await secondClientCard.getByRole("button", { name: "Delete note" }).click();
+  await page.getByRole("dialog", { name: "Delete note" }).getByRole("button", { name: "Delete note" }).click();
   await expect(clientNotes.getByText(`Fake second client note ${suffix}`)).toHaveCount(0, { timeout: 30_000 });
 
   await firstClientCard.getByRole("button", { name: `Reply to note by Fake Notes Staff ${suffix}` }).click();
@@ -107,6 +106,7 @@ test("Staff can add, edit, and delete separate client and attorney notes and rep
   await expect(attorneyCard.getByText(`Fake attorney reply ${suffix}`)).toBeVisible({ timeout: 30_000 });
   await expect(attorneyCard.getByRole("button", { name: "Delete note" })).toBeDisabled();
   await attorneyCard.getByRole("button", { name: "Delete reply" }).click();
+  await page.getByRole("dialog", { name: "Delete reply" }).getByRole("button", { name: "Delete reply" }).click();
   await expect(attorneyCard.getByText(`Fake attorney reply ${suffix}`)).toHaveCount(0, { timeout: 30_000 });
   await expect(attorneyCard.getByRole("button", { name: "Delete note" })).toBeEnabled();
 

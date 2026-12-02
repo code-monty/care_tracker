@@ -104,8 +104,8 @@ test("animated pop-up toast appears for client and appointment actions", async (
     await expect(editClientToast).toBeVisible({ timeout: 30_000 });
     await editClientToast.getByRole("button", { name: "Dismiss notification" }).click({ force: true });
 
-    page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Archive client" }).click();
+    await page.getByRole("dialog", { name: "Archive client" }).getByRole("button", { name: "Archive client" }).click();
     await expect(page).toHaveURL(/\/clients$/, { timeout: 30_000 });
     await expect(page.getByRole("status").filter({ hasText: "Client archived." })).toBeVisible({ timeout: 30_000 });
 
@@ -246,8 +246,8 @@ test("animated pop-up toast appears for remaining client, attorney, users, and a
     await editSessionDialog.getByRole("button", { name: "Save" }).click();
     await expectToast(page, "Session date updated successfully.");
 
-    page.once("dialog", (dialog) => dialog.accept());
     await sessionSection.getByRole("button", { name: "Delete 1st Session" }).click();
+    await page.getByRole("dialog", { name: "Delete session date" }).getByRole("button", { name: "Delete session" }).click();
     await expectToast(page, "Session date deleted.");
 
     const procSection = page.getByRole("region", { name: "Procedures / Requirements" });
@@ -273,8 +273,8 @@ test("animated pop-up toast appears for remaining client, attorney, users, and a
     await batteryRow.getByRole("textbox", { name: "Edit note" }).fill(`Fake proc toast note edited ${suffix}`);
     await batteryRow.getByRole("button", { name: "Save changes" }).click();
     await expectToast(page, "Procedure note updated successfully.");
-    page.once("dialog", (dialog) => dialog.accept());
     await batteryRow.locator("article").filter({ hasText: `Fake proc toast note edited ${suffix}` }).getByRole("button", { name: "Delete note" }).click();
+    await page.getByRole("dialog", { name: "Delete procedure note" }).getByRole("button", { name: "Delete note" }).click();
     await expectToast(page, "Procedure note deleted.");
 
     const clientNotes = page.getByRole("region", { name: "Notes" });
@@ -297,20 +297,20 @@ test("animated pop-up toast appears for remaining client, attorney, users, and a
     await clientNoteCard.getByRole("textbox", { name: "Edit reply", exact: true }).fill(`Fake client reply edited ${suffix}`);
     await clientNoteCard.getByRole("button", { name: "Save changes" }).click();
     await expectToast(page, "Reply updated successfully.");
-    page.once("dialog", (dialog) => dialog.accept());
     await clientNoteCard.getByRole("button", { name: "Delete reply" }).click();
+    await page.getByRole("dialog", { name: "Delete reply" }).getByRole("button", { name: "Delete reply" }).click();
     await expectToast(page, "Reply deleted.");
     await clientNoteCard.getByRole("button", { name: "Edit note" }).click();
     await clientNoteCard.getByRole("textbox", { name: "Edit note", exact: true }).fill(`Fake client note edited ${suffix}`);
     await clientNoteCard.getByRole("button", { name: "Save changes" }).click();
     await expectToast(page, "Note updated successfully.");
-    page.once("dialog", (dialog) => dialog.accept());
     await clientNoteCard.getByRole("button", { name: "Delete note" }).click();
+    await page.getByRole("dialog", { name: "Delete note" }).getByRole("button", { name: "Delete note" }).click();
     await expectToast(page, "Note deleted.");
 
     // Archive and restore client
-    page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Archive client" }).click();
+    await page.getByRole("dialog", { name: "Archive client" }).getByRole("button", { name: "Archive client" }).click();
     await expect(page).toHaveURL(/\/clients$/, { timeout: 30_000 });
     await expectToast(page, "Client archived.");
 
@@ -331,15 +331,15 @@ test("animated pop-up toast appears for remaining client, attorney, users, and a
     await attyNotes.getByRole("textbox", { name: "Note", exact: true }).fill(`Fake attorney note ${suffix}`);
     await attyNotes.getByRole("button", { name: "Save note" }).click();
     await expectToast(page, "Note added successfully.");
-    page.once("dialog", (dialog) => dialog.accept());
     await attyNotes.locator("article").filter({ hasText: `Fake attorney note ${suffix}` }).getByRole("button", { name: "Delete note" }).click();
+    await page.getByRole("dialog", { name: "Delete note" }).getByRole("button", { name: "Delete note" }).click();
     await expectToast(page, "Note deleted.");
 
     // Archive client via DB so attorney has 0 linked clients and can be archived
     await db.from("clients").update({ is_archived: true }).eq("id", clientId);
     await page.reload();
-    page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Archive attorney" }).click();
+    await page.getByRole("dialog", { name: "Archive attorney" }).getByRole("button", { name: "Archive attorney" }).click();
     await expect(page).toHaveURL(/\/attorneys$/, { timeout: 30_000 });
     await expectToast(page, "Attorney archived.");
 
@@ -367,22 +367,22 @@ test("animated pop-up toast appears for remaining client, attorney, users, and a
     await editUserDialog.getByRole("button", { name: "Save changes" }).click();
     await expectToast(page, "User updated successfully.");
 
-    page.once("dialog", (dialog) => dialog.accept());
     await userRow.getByRole("button", { name: "Reset password" }).click();
+    await page.getByRole("dialog", { name: "Reset password" }).getByRole("button", { name: "Reset password" }).click();
     await expectToast(page, "Temporary password sent to the user's registered email.");
 
-    page.once("dialog", (dialog) => dialog.accept());
     await userRow.getByRole("button", { name: "Deactivate" }).click();
+    await page.getByRole("dialog", { name: "Deactivate user" }).getByRole("button", { name: "Deactivate" }).click();
     await expectToast(page, "User account deactivated.");
 
-    page.once("dialog", (dialog) => dialog.accept());
     await userRow.getByRole("button", { name: "Reactivate" }).click();
+    await page.getByRole("dialog", { name: "Reactivate user" }).getByRole("button", { name: "Reactivate" }).click();
     await expectToast(page, "User account reactivated.");
 
     await page.getByRole("textbox", { name: "Search users" }).fill(pendingUserEmail);
     const pendingRow = page.getByRole("row", { name: new RegExp(pendingUserEmail) });
-    page.once("dialog", (dialog) => dialog.accept());
     await pendingRow.getByRole("button", { name: "Approve" }).click();
+    await page.getByRole("dialog", { name: "Approve user" }).getByRole("button", { name: "Approve" }).click();
     await expectToast(page, "User account approved.");
 
     // 4. Activity Logs CSV export

@@ -14,6 +14,7 @@ import {
   type ProcedureNote,
 } from "@/lib/actions/procedures";
 import { canEditProcedureTracking, canManageProcedureNote } from "@/lib/rules/procedures";
+import { useConfirm } from "@/components/confirm-provider";
 import { useToast } from "@/components/toast-provider";
 import styles from "./client-procedures.module.css";
 
@@ -55,6 +56,7 @@ function isCommitReadyDate(value: string): boolean {
 }
 
 export default function ClientProcedures({ clientId }: { clientId: string }) {
+  const confirm = useConfirm();
   const { showToast } = useToast();
   const [procedures, setProcedures] = useState<ClientProcedure[]>([]);
   const [user, setUser] = useState<{ id: string; name: string; role: string } | null>(null);
@@ -188,7 +190,13 @@ export default function ClientProcedures({ clientId }: { clientId: string }) {
   }
 
   async function handleDeleteNote(noteId: string) {
-    if (!window.confirm("Delete this procedure note?")) return;
+    const confirmed = await confirm({
+      title: "Delete procedure note",
+      description: "This tracking note will be permanently removed.",
+      confirmLabel: "Delete note",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     setPendingNoteActionId(noteId);
     setError("");
     try {

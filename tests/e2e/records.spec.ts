@@ -178,7 +178,6 @@ test("saved clients and appointments survive reload and appear on dashboard", as
   await expect(dialog.getByText("Select a client from the search results.")).toBeVisible();
   await clientSearch.fill(name);
   await dialog.getByRole("option", { name: new RegExp(name) }).click();
-  page.on("dialog", (prompt) => prompt.accept());
   await dialog.getByRole("button", { name: "Add appointment" }).click();
   await expect(page.getByText("Appointment added successfully.")).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });

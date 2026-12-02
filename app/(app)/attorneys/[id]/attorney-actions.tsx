@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, X } from "lucide-react";
 import { archiveAttorneyRecord, updateAttorneyRecord } from "@/lib/actions/records";
+import { useConfirm } from "@/components/confirm-provider";
 import { useToast } from "@/components/toast-provider";
 import formStyles from "../../clients/clients.module.css";
 import styles from "../../clients/[id]/record-actions.module.css";
@@ -12,6 +13,7 @@ type Attorney = { id: string; full_name: string; contact_no: string; email: stri
 
 export default function AttorneyActions({ attorney, linkedCount }: { attorney: Attorney; linkedCount: number }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const { showToast } = useToast();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [editing, setEditing] = useState(false);
@@ -29,7 +31,14 @@ export default function AttorneyActions({ attorney, linkedCount }: { attorney: A
   }
 
   async function archive() {
-    if (!window.confirm("Archive this attorney? The record will be hidden from lists. An Admin can restore it.")) return;
+    const confirmed = await confirm({
+      title: "Archive attorney",
+      description: "The record will be hidden from active lists and can be restored later by an Admin.",
+      subject: attorney.full_name,
+      confirmLabel: "Archive attorney",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     setSaving(true); setError("");
     try { await archiveAttorneyRecord(attorney.id); showToast("Attorney archived."); router.push("/attorneys"); router.refresh(); }
     catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to archive attorney."); }

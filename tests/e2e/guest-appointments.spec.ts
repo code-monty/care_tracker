@@ -36,7 +36,6 @@ test("guest appointment availability survives reload and updates after cancellat
   await add.locator('input[name="date"]').fill(date);
   await expect(add.getByRole("combobox", { name: "Appointment time" })).toBeEnabled();
   await add.getByRole("combobox", { name: "Appointment time" }).selectOption("10:00");
-  page.on("dialog", (prompt) => prompt.accept());
   await add.getByRole("button", { name: "Add appointment" }).click();
   await expect(page.getByText("Appointment added successfully.")).toBeVisible();
   await page.getByRole("button", { name: "Add Appointment" }).first().click();

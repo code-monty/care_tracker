@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Search, Plus, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { createUserAccount, resetUserPassword, setUserStatus, updateUserAccount, type AccountRow } from "@/lib/actions/admin-users";
+import { useConfirm } from "@/components/confirm-provider";
 import { useToast } from "@/components/toast-provider";
 import styles from "./users.module.css";
 
@@ -11,6 +12,7 @@ const pageSize = 10;
 
 export function UsersWorkspace({ accounts, currentUserId }: { accounts: AccountRow[]; currentUserId: string }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const { showToast } = useToast();
   const [query, setQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
@@ -32,6 +34,7 @@ export function UsersWorkspace({ accounts, currentUserId }: { accounts: AccountR
     const focusable = controls();
     focusable.find((element) => element.tagName === "INPUT")?.focus();
     function onKeyDown(event: KeyboardEvent) {
+      if (document.querySelector("dialog[open]")) return;
       if (event.key === "Escape") {
         if (dialog?.querySelector<HTMLButtonElement>("header button")?.disabled) return;
         setMode(null);
@@ -70,7 +73,17 @@ export function UsersWorkspace({ accounts, currentUserId }: { accounts: AccountR
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
-    if (mode === "edit" && editing && role !== editing.role && !window.confirm(`Change ${editing.full_name ?? editing.email}'s role to ${role}?`)) return;
+    if (mode === "edit" && editing && role !== editing.role) {
+      const nextRoleLabel = role === "admin" ? "Admin" : role === "secretary" ? "Secretary" : "Staff";
+      const confirmed = await confirm({
+        title: "Change user role",
+        description: "Are you sure you want to change this user's role and permissions?",
+        subject: `${editing.full_name ?? editing.email} → ${nextRoleLabel}`,
+        confirmLabel: "Change role",
+        tone: "primary",
+      });
+      if (!confirmed) return;
+    }
     setBusy(true); setError("");
     try {
       const result = mode === "create"
@@ -86,7 +99,33 @@ export function UsersWorkspace({ accounts, currentUserId }: { accounts: AccountR
   async function changeStatus(account: AccountRow) {
     const next = account.status === "active" ? "disabled" : "active";
     const label = account.status === "pending" ? "approve" : next === "disabled" ? "deactivate" : "reactivate";
-    if (!window.confirm(`${label[0].toUpperCase()}${label.slice(1)} ${account.full_name ?? account.email}?`)) return;
+    const targetName = account.full_name ?? account.email ?? "this user";
+    const confirmed = await confirm(
+      label === "approve"
+        ? {
+            title: "Approve user",
+            description: "This user will gain active access to CareTracker.",
+            subject: targetName,
+            confirmLabel: "Approve",
+            tone: "primary",
+          }
+        : next === "disabled"
+          ? {
+              title: "Deactivate user",
+              description: "This user will be signed out and blocked from accessing CareTracker until reactivated.",
+              subject: targetName,
+              confirmLabel: "Deactivate",
+              tone: "danger",
+            }
+          : {
+              title: "Reactivate user",
+              description: "This user will regain access to CareTracker with their existing role.",
+              subject: targetName,
+              confirmLabel: "Reactivate",
+              tone: "primary",
+            },
+    );
+    if (!confirmed) return;
     setBusy(true); setError("");
     try {
       const result = await setUserStatus({ id: account.id, status: next });
@@ -100,7 +139,14 @@ export function UsersWorkspace({ accounts, currentUserId }: { accounts: AccountR
   }
   async function resetPassword(account: AccountRow) {
     returnFocus.current = document.activeElement as HTMLElement;
-    if (!window.confirm(`Reset ${account.full_name ?? account.email}'s password? Their current password will stop working and a temporary password will be sent to their registered email.`)) return;
+    const confirmed = await confirm({
+      title: "Reset password",
+      description: "Their current password will stop working and a temporary password will be sent to their registered email.",
+      subject: account.full_name ?? account.email ?? "this user",
+      confirmLabel: "Reset password",
+      tone: "danger",
+    });
+    if (!confirmed) return;
     setBusy(true); setError("");
     try {
       const result = await resetUserPassword(account.id);

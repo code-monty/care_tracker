@@ -94,8 +94,6 @@ test("Procedures / Requirements tracks manual dates, completion dates, icons, an
   });
   if (respondentError) throw respondentError;
 
-  page.on("dialog", (dialog) => dialog.accept());
-
   // 1. Sign in as Admin
   await page.goto("/login");
   await page.getByLabel("Email address").fill(adminEmail);
@@ -201,6 +199,7 @@ test("Procedures / Requirements tracks manual dates, completion dates, icons, an
   const staffOwnNote = staffBatteryRow.locator("article").filter({ hasText: `Fake staff proc note ${suffix}` });
   await expect(staffOwnNote).toBeVisible({ timeout: 30_000 });
   await staffOwnNote.getByRole("button", { name: "Delete note" }).click();
+  await page.getByRole("dialog", { name: "Delete procedure note" }).getByRole("button", { name: "Delete note" }).click();
   await expect(staffBatteryRow.getByText(`Fake staff proc note ${suffix}`)).toHaveCount(0, { timeout: 30_000 });
 
   await db.from("clients").update({ is_archived: true }).eq("id", client.id);

@@ -36,7 +36,6 @@ test("Admin restores a client without its archived attorney and assigns counsel 
   const payload = Buffer.from(JSON.stringify({ userId, verifiedAt: Date.now() })).toString("base64url");
   const signature = createHmac("sha256", env.STEP_UP_SECRET).update(payload).digest("hex");
   await page.context().addCookies([{ name: "step_up", value: `${payload}.${signature}`, url: "http://localhost:3000", httpOnly: true, sameSite: "Lax" }]);
-  page.on("dialog", (dialog) => dialog.accept());
 
   await page.goto(`/attorneys/${first.id}`);
   await expect(page.getByText("Attorney information and linked clients")).toHaveCount(0);
@@ -79,6 +78,7 @@ test("Admin restores a client without its archived attorney and assigns counsel 
 
   await page.goto(`/attorneys/${first.id}`);
   await page.getByRole("button", { name: "Archive attorney" }).click();
+  await page.getByRole("dialog", { name: "Archive attorney" }).getByRole("button", { name: "Archive attorney" }).click();
   await expect(page).toHaveURL(/\/attorneys$/, { timeout: 20_000 });
   await page.goto("/attorneys/archived");
   await expect(page.getByRole("table").getByRole("columnheader", { name: "Name" })).toBeVisible();
@@ -93,11 +93,25 @@ test("Admin restores a client without its archived attorney and assigns counsel 
   await page.getByRole("button", { name: "Switch to dark theme" }).click();
   await expect(page.locator('html[data-theme="dark"]')).toHaveCount(1);
   await page.getByRole("button", { name: "Archive client" }).click();
+  const archiveClientConfirm = page.getByRole("dialog", { name: "Archive client" });
+  await expect(archiveClientConfirm).toBeVisible();
+  expect(await archiveClientConfirm.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    return Math.abs(cx - window.innerWidth / 2) < 40 && Math.abs(cy - window.innerHeight / 2) < 40;
+  })).toBe(true);
+  await archiveClientConfirm.getByRole("button", { name: "Cancel" }).click();
+  await expect(archiveClientConfirm).toBeHidden();
+  await expect(page).toHaveURL(new RegExp(`/clients/${client.id}$`));
+  await page.getByRole("button", { name: "Archive client" }).click();
+  await page.getByRole("dialog", { name: "Archive client" }).getByRole("button", { name: "Archive client" }).click();
   await expect(page).toHaveURL(/\/clients$/, { timeout: 20_000 });
   await page.goto(`/attorneys/${second.id}`);
   await expect(page.getByRole("heading", { name: "Linked Clients (0)" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Archive attorney" })).toBeEnabled();
   await page.getByRole("button", { name: "Archive attorney" }).click();
+  await page.getByRole("dialog", { name: "Archive attorney" }).getByRole("button", { name: "Archive attorney" }).click();
   await expect(page).toHaveURL(/\/attorneys$/, { timeout: 20_000 });
   await page.goto("/clients/archived");
   await expect(page.getByRole("table").getByRole("columnheader", { name: "Actions" })).toBeVisible();
@@ -185,8 +199,8 @@ test("Secretary can edit and archive an unused attorney while Staff sees no reco
   await dialog.getByLabel("Full name").fill(`Fake Updated Secretary Attorney ${suffix}`);
   await dialog.getByRole("button", { name: "Save changes" }).click();
   await expect(dialog).toBeHidden();
-  page.on("dialog", (confirmation) => confirmation.accept());
   await page.getByRole("button", { name: "Archive attorney" }).click();
+  await page.getByRole("dialog", { name: "Archive attorney" }).getByRole("button", { name: "Archive attorney" }).click();
   await expect(page).toHaveURL(/\/attorneys$/, { timeout: 20_000 });
   await page.goto("/attorneys/archived");
   await expect(page).toHaveURL(/\/attorneys$/);
