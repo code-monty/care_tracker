@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight, Settings, LogOut } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { THEME_TRANSITION_MS, ThemeIcon, useAuthTheme } from "../(auth)/auth-theme";
 import { AdminMenuLinks, AppNavigation } from "./navigation";
+import { ToastProvider } from "@/components/toast-provider";
 import styles from "./app-shell.module.css";
 
 export function AppShell({ children, fullName, avatarVersion, role, signOut }: {
@@ -119,7 +120,8 @@ export function AppShell({ children, fullName, avatarVersion, role, signOut }: {
   }
 
   return (
-    <div className={styles.shell} data-theme={theme}>
+    <ToastProvider>
+      <div className={styles.shell} data-theme={theme}>
       <header className={styles.header}>
         <div className={styles.identity}>
           <span className={styles.logoWrap}>
@@ -166,6 +168,7 @@ export function AppShell({ children, fullName, avatarVersion, role, signOut }: {
         <div className={styles.workspace}><div ref={contentRef} className={styles.content}>{children}</div></div>
       </div>
       <AppNavigation variant="mobile" isAdmin={isAdmin} isStaff={role === "staff"} />
-    </div>
+      </div>
+    </ToastProvider>
   );
 }

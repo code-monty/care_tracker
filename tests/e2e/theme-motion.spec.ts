@@ -11,15 +11,28 @@ test("auth theme switch animates only on interaction and respects reduced motion
 
   const motion = await switchButton.evaluate((button) => {
     (button as HTMLButtonElement).click();
+    const brandSection = document.querySelector('section[aria-label="HLT Psychological Services"]')!;
+    const signInPanel = document.querySelector('section[aria-label="Sign in"]')!;
+    const brandShade = brandSection.querySelector('div[aria-hidden="true"]')!;
+    const brandPhoto = brandSection.querySelector("img")!;
+    const logoFrame = brandSection.querySelector("span")!;
     return {
       active: document.documentElement.hasAttribute("data-theme-animating"),
       duration: getComputedStyle(button).transitionDuration,
       iconDuration: getComputedStyle(button.querySelector("span span")!).transitionDuration,
+      panelDuration: getComputedStyle(signInPanel).transitionDuration,
+      brandShadeDuration: getComputedStyle(brandShade, "::after").transitionDuration,
+      brandPhotoDuration: getComputedStyle(brandPhoto).transitionDuration,
+      logoMaskDuration: getComputedStyle(logoFrame, "::after").transitionDuration,
     };
   });
   expect(motion.active).toBe(true);
   expect(motion.duration).toContain("0.25s");
   expect(motion.iconDuration).toContain("0.25s");
+  expect(motion.panelDuration).toContain("0.25s");
+  expect(motion.brandShadeDuration).toContain("0.25s");
+  expect(motion.brandPhotoDuration).toContain("0.25s");
+  expect(motion.logoMaskDuration).toContain("0.25s");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect(page.locator("main[data-theme=light]")).toBeVisible();
   await expect(page.getByRole("button", { name: "Switch to dark theme" })).toBeVisible();

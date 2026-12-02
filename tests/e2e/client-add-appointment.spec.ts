@@ -81,8 +81,7 @@ test("client detail books a fixed-client appointment for Secretary only", async 
       }
       await form.getByRole("button", { name: "Add appointment" }).click();
       await expect(form).toBeHidden();
-      await expect(page.getByRole("status")).toContainText("Appointment saved.");
-      await expect(page.getByRole("link", { name: "View Appointments" })).toBeVisible();
+      await expect(page.getByRole("status").filter({ hasText: "Appointment added successfully." })).toBeVisible();
       await expect(page).toHaveURL(new RegExp(`/clients/${clientId}$`));
     }
 

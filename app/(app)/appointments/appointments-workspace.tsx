@@ -9,6 +9,7 @@ import AppointmentTimeFields from "./appointment-time-fields";
 import type { NameMatch } from "@/lib/actions/records";
 import AppointmentClientPicker from "./appointment-client-picker";
 import { todayInManila } from "@/lib/rules/appointment-slots";
+import { useToast } from "@/components/toast-provider";
 
 const PAGE_SIZE = 6;
 const displayDateFormatter = new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", month: "short", day: "numeric", year: "numeric" });
@@ -41,6 +42,7 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
 }
 
 export default function AppointmentsWorkspace({ initialAppointments, canCreate, canEdit }: { initialAppointments: Appointment[]; canCreate: boolean; canEdit: boolean }) {
+  const { showToast } = useToast();
   const [today] = useState(() => todayInManila());
   const [appointments, setAppointments] = useState<Appointment[]>(initialAppointments);
   const [view, setView] = useState<"list" | "calendar">("list");
@@ -121,10 +123,11 @@ export default function AppointmentsWorkspace({ initialAppointments, canCreate, 
     const visibleAppointments = sortAppointments(filterAppointments(updatedAppointments, { search, dateFilter, statusFilter, today }), sort);
     const savedIndex = visibleAppointments.findIndex((item) => item.id === appointment.id);
     setAppointments(updatedAppointments);
+    showToast("Appointment added successfully.");
     if (savedIndex >= 0) {
       setPage(Math.floor(savedIndex / PAGE_SIZE) + 1);
       setCalendarMonth(appointment.date.slice(0, 7));
-      setNotice({ message: "Appointment saved." });
+      setNotice(null);
     } else {
       setNotice({ message: "Appointment saved, but it is outside the current filters.", hiddenAppointment: appointment });
     }
@@ -159,7 +162,7 @@ export default function AppointmentsWorkspace({ initialAppointments, canCreate, 
       }
     } catch { setSlotError("Unable to update appointment."); return; }
     setAppointments((current) => current.map((item) => item.id === editing.id ? { ...item, clientName, clientId: client?.id, clientContact: client?.contact, clientEmail: client?.detail, reason, date, time, status } : item));
-    setNotice({ message: "Appointment updated." });
+    showToast("Appointment updated successfully.");
     setEditing(null);
     setEditClient(null);
     setEditManual(false);

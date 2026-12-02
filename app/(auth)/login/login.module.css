@@ -38,21 +38,24 @@
 
 .brand { position: relative; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; border-right: 1px solid rgba(30, 41, 59, .8); background: #0a0f1d; }
 .brandPhoto { object-fit: cover; object-position: center; filter: blur(1.25px) grayscale(.3); }
+:global(html[data-theme-animating]) .brandPhoto { transition: filter 250ms ease; }
 .brandShade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 15, 29, .86), rgba(15, 23, 42, .91) 49%, #0a0f1d), rgba(10, 15, 29, .54); }
+.brandShade::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(248, 249, 255, .84), rgba(239, 244, 255, .9) 55%, #f8f9ff); opacity: 0; pointer-events: none; }
 .brandIdentity { position: relative; z-index: 1; width: min(100% - 64px, 600px); display: flex; align-items: center; gap: 24px; color: #fff; }
 .logoFrame { position: relative; flex: none; width: 173px; height: 172px; }
 .logo { display: block; width: 100%; height: 100%; object-fit: contain; }
+.logoFrame::after { content: ""; position: absolute; inset: 0; background: #306fa5; -webkit-mask: url("/auth/hlt-logo.png") center / contain no-repeat; mask: url("/auth/hlt-logo.png") center / contain no-repeat; opacity: 0; pointer-events: none; }
 .brandEyebrow { margin: 0 0 7px; color: #34d399; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
 .brandTitle { margin: 0; font-size: clamp(32px, 3.3vw, 46px); font-weight: 700; line-height: 1.1; letter-spacing: -.035em; white-space: nowrap; }
 .brandDescription { margin: 8px 0 0; color: #cbd5e1; font-size: 14px; white-space: nowrap; }
 .page[data-theme="light"] .brand { border-color: #dce9ff; background: #f8f9ff; }
 .page[data-theme="light"] .brandPhoto { filter: blur(1.25px) grayscale(.25) brightness(1.2); }
-.page[data-theme="light"] .brandShade { background: linear-gradient(180deg, rgba(248, 249, 255, .84), rgba(239, 244, 255, .9) 55%, #f8f9ff); }
+.page[data-theme="light"] .brandShade::after { opacity: 1; }
 .page[data-theme="light"] .brandIdentity { color: #0f172a; }
 .page[data-theme="light"] .brandEyebrow { color: #006948; }
 .page[data-theme="light"] .brandDescription { color: #475569; }
 .page[data-theme="light"] .logo { opacity: 0; }
-.page[data-theme="light"] .logoFrame::after { content: ""; position: absolute; inset: 0; background: #306fa5; -webkit-mask: url("/auth/hlt-logo.png") center / contain no-repeat; mask: url("/auth/hlt-logo.png") center / contain no-repeat; pointer-events: none; }
+.page[data-theme="light"] .logoFrame::after { opacity: 1; }
 
 .panel { min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 20px clamp(28px, 4.4vw, 70px) 22px; background: var(--panel); }
 .panelTop { display: flex; align-items: center; justify-content: flex-end; min-height: 42px; }
@@ -97,7 +100,10 @@
 .page[data-theme="light"] .loadingOverlay > div { color: #0f172a; }
 .buttonSpinner { display: inline-block; width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: buttonSpin .8s linear infinite; }
 @keyframes buttonSpin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .buttonSpinner { animation: none; border-right-color: currentColor; } }
+@media (prefers-reduced-motion: reduce) {
+  .buttonSpinner { animation: none; border-right-color: currentColor; }
+  :global(html[data-theme-animating]) .brandPhoto { transition-duration: 0ms; }
+}
 .footer { flex: none; border-top: 1px solid var(--fine-line); padding-top: 16px; text-align: center; color: var(--muted); font-size: 12px; }
 .footer nav { display: flex; justify-content: center; gap: 12px; }
 .footer a { color: inherit; font-weight: 600; text-decoration: none; }

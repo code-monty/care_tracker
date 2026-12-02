@@ -180,7 +180,7 @@ test("saved clients and appointments survive reload and appear on dashboard", as
   await dialog.getByRole("option", { name: new RegExp(name) }).click();
   page.on("dialog", (prompt) => prompt.accept());
   await dialog.getByRole("button", { name: "Add appointment" }).click();
-  await expect(page.getByText("Appointment saved.")).toBeVisible();
+  await expect(page.getByText("Appointment added successfully.")).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Open profile menu" }).click();
   await page.getByRole("button", { name: "Switch to light theme" }).click();
@@ -233,12 +233,12 @@ test("saved clients and appointments survive reload and appear on dashboard", as
   await expect(edit.getByRole("combobox", { name: "Client *" })).toHaveValue(name);
   await edit.locator('select[name="status"]').selectOption("Confirmed");
   await edit.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByText("Appointment updated.")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("Appointment updated successfully.")).toBeVisible({ timeout: 20_000 });
   await page.getByLabel(`More actions for ${name}`).first().click();
   await page.getByRole("button", { name: "Change status" }).first().click();
   await page.getByRole("dialog", { name: "Edit appointment" }).locator('select[name="status"]').selectOption("Cancelled");
   await page.getByRole("dialog", { name: "Edit appointment" }).getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByText("Appointment updated.")).toBeVisible();
+  await expect(page.getByText("Appointment updated successfully.")).toBeVisible();
   await expect(page.getByRole("dialog", { name: "Edit appointment" })).toBeHidden();
   await page.goto("/dashboard");
   await page.getByLabel("Select appointment date").fill(date);

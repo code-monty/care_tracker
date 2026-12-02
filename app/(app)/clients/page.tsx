@@ -6,6 +6,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, Search, Users } from "lucide-re
 import type { ClientInput } from "@/lib/validation/client";
 import AddClientDialog from "./add-client-dialog";
 import { useClientStore } from "./client-store";
+import { useToast } from "@/components/toast-provider";
 import styles from "./clients.module.css";
 
 type SortKey = "name" | "status";
@@ -17,6 +18,7 @@ export default function ClientsPage() {
   const [sort, setSort] = useState<SortKey>("name");
   const [descending, setDescending] = useState(false);
   const { clients, attorneys, addClient: storeAddClient, role } = useClientStore();
+  const { showToast } = useToast();
   const [page, setPage] = useState(1);
 
   function toggleSort(key: SortKey) {
@@ -39,6 +41,7 @@ export default function ClientsPage() {
   async function addClient(input: ClientInput, attorneyId?: string) {
     await storeAddClient(input, attorneyId);
     setSearch(""); setStatus("all"); setPage(1);
+    showToast("Client added successfully.");
   }
 
   return (

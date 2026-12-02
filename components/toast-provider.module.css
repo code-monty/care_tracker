@@ -1,0 +1,105 @@
+.viewport {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: .65rem;
+  max-width: min(24rem, calc(100vw - 2rem));
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .75rem .85rem .75rem 1rem;
+  border: 1px solid #68dba9;
+  border-radius: .9rem;
+  color: #0f172a;
+  background: #ffffff;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, .28);
+  animation: toastEnter 220ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.closing {
+  animation: toastExit 180ms ease-in forwards;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: #006948;
+}
+
+.message {
+  flex: 1;
+  min-width: 0;
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.closeButton {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: .5rem;
+  color: #475569;
+  background: transparent;
+  cursor: pointer;
+}
+
+.closeButton:hover {
+  color: #0f172a;
+  background: #eff4ff;
+}
+
+.closeButton:focus-visible {
+  outline: 2px solid #006948;
+  outline-offset: 2px;
+}
+
+@keyframes toastEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toastExit {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(.97);
+  }
+}
+
+@media (max-width: 767px) {
+  .viewport {
+    right: 1rem;
+    bottom: 5.25rem;
+    left: 1rem;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .closing {
+    animation: none;
+  }
+}

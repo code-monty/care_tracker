@@ -16,6 +16,7 @@ import AddClientAppointmentDialog from "./add-appointment-dialog";
 import ClientProcedures from "@/components/client-procedures";
 import ClientSessions from "@/components/client-sessions";
 import RecordNotes from "@/components/record-notes";
+import { useToast } from "@/components/toast-provider";
 
 function displayDate(value: string) {
   return new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", year: "numeric", month: "long", day: "numeric" }).format(new Date(`${value}T12:00:00Z`));
@@ -28,10 +29,10 @@ function Detail({ label, value }: { label: string; value: string | number | null
 export default function ClientDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { clients, attorneys, setStatus, editClient, archiveClient, role } = useClientStore();
+  const { showToast } = useToast();
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [addingAppointment, setAddingAppointment] = useState(false);
-  const [appointmentSaved, setAppointmentSaved] = useState(false);
   const [actionError, setActionError] = useState("");
   const [archiving, setArchiving] = useState(false);
   const client = clients.find((record) => record.id === id);
@@ -58,11 +59,10 @@ export default function ClientDetailPage() {
 
   return <main className={styles.page}>
     <Link className={styles.backLink} href="/clients"><ArrowLeft size={17} aria-hidden="true" />Back to Clients</Link>
-    <div className={styles.heading}><div><h1>Client Information</h1><div className={actionStyles.toolbar}>{role !== "staff" && <button className={actionStyles.recordButton} type="button" onClick={() => setEditing(true)}>Edit client</button>}{role === "admin" && <button className={actionStyles.dangerButton} type="button" disabled={archiving} onClick={async () => { if (!window.confirm("Archive this client? The record will be hidden from active lists and can be restored by an Admin.")) return; setArchiving(true); setActionError(""); try { await archiveClient(id); router.push("/clients"); } catch (error) { setActionError(error instanceof Error ? error.message : "Unable to archive client."); } finally { setArchiving(false); } }}>Archive client</button>}</div></div>{role === "secretary" && <button className={styles.addAppointment} type="button" onClick={() => { setAppointmentSaved(false); setAddingAppointment(true); }}><Plus size={18} aria-hidden="true" /> Add Appointment</button>}</div>
-    {appointmentSaved && <p className={styles.appointmentNotice} role="status">Appointment saved. <Link href="/appointments">View Appointments</Link></p>}
+    <div className={styles.heading}><div><h1>Client Information</h1><div className={actionStyles.toolbar}>{role !== "staff" && <button className={actionStyles.recordButton} type="button" onClick={() => setEditing(true)}>Edit client</button>}{role === "admin" && <button className={actionStyles.dangerButton} type="button" disabled={archiving} onClick={async () => { if (!window.confirm("Archive this client? The record will be hidden from active lists and can be restored by an Admin.")) return; setArchiving(true); setActionError(""); try { await archiveClient(id); showToast("Client archived."); router.push("/clients"); } catch (error) { setActionError(error instanceof Error ? error.message : "Unable to archive client."); } finally { setArchiving(false); } }}>Archive client</button>}</div></div>{role === "secretary" && <button className={styles.addAppointment} type="button" onClick={() => setAddingAppointment(true)}><Plus size={18} aria-hidden="true" /> Add Appointment</button>}</div>
     {actionError && <p role="alert" className={actionStyles.error}>{actionError}</p>}
-    {editing && <EditClientDialog client={client} attorneys={attorneys} onSave={(input, choice) => editClient(id, input, choice)} onClose={() => setEditing(false)} />}
-    {addingAppointment && role === "secretary" && <AddClientAppointmentDialog clientId={client.id} clientName={client.petitionerName} onClose={() => setAddingAppointment(false)} onSaved={() => setAppointmentSaved(true)} />}
+    {editing && <EditClientDialog client={client} attorneys={attorneys} onSave={async (input, choice) => { await editClient(id, input, choice); showToast("Client updated successfully."); }} onClose={() => setEditing(false)} />}
+    {addingAppointment && role === "secretary" && <AddClientAppointmentDialog clientId={client.id} clientName={client.petitionerName} onClose={() => setAddingAppointment(false)} onSaved={() => showToast("Appointment added successfully.")} />}
     <div className={styles.columns}>
       <div className={styles.mainColumn}>
         <section className={styles.card} aria-labelledby="petitioner-details-heading"><div className={styles.cardHeader}><span className={styles.icon}><UserRound size={21} aria-hidden="true" /></span><div><h2 id="petitioner-details-heading">Petitioner Details</h2><p>Primary contact information</p></div><span className={client.status === "Active" ? styles.activeBadge : styles.inactiveBadge}>{client.status}</span></div><dl className={styles.detailGrid}><Detail label="Name" value={client.petitionerName} /><Detail label="Age" value={ageFromBirthdate(client.petitionerBirthdate)} /><Detail label="Birthdate" value={displayDate(client.petitionerBirthdate)} /><Detail label="Sex" value={client.petitionerSex ?? "Not recorded"} /><Detail label="Birthplace" value={client.petitionerBirthplace ?? "Not recorded"} /><Detail label="Full residential address" value={client.petitionerAddress} /><Detail label="Contact number" value={client.petitionerContact} /><Detail label="Email address" value={client.petitionerEmail} /><Detail label="Facebook account" value={client.petitionerFacebook ?? "Not provided"} /></dl></section>

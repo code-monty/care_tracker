@@ -122,7 +122,7 @@ test("appointment client browsing and in-place Other reason", async ({ page }) =
   await editClient.fill(clients[1].full_name);
   await edit.getByRole("option", { name: new RegExp(clients[1].full_name) }).click();
   await edit.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByText("Appointment updated.")).toBeVisible();
+  await expect(page.getByText("Appointment updated successfully.")).toBeVisible();
 
   await page.getByRole("textbox", { name: "Search appointments" }).fill("");
   await page.getByRole("combobox", { name: "Filter by date" }).selectOption("month");
@@ -134,7 +134,7 @@ test("appointment client browsing and in-place Other reason", async ({ page }) =
   await add.getByRole("combobox", { name: "Appointment time" }).selectOption("16:00");
   await expect(add.getByRole("combobox", { name: "Appointment time" })).toHaveValue("16:00");
   await add.getByRole("button", { name: "Add appointment" }).click();
-  await expect(page.getByText("Appointment saved.")).toBeVisible();
+  await expect(page.getByText("Appointment added successfully.")).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Filter by date" })).toHaveValue("month");
   await expect(page.getByRole("row", { name: new RegExp(clients[21].full_name) })).toBeVisible();
   await expect(page.getByText(/Page [2-9] of/)).toBeVisible();

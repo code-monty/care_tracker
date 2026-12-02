@@ -38,7 +38,7 @@ test("guest appointment availability survives reload and updates after cancellat
   await add.getByRole("combobox", { name: "Appointment time" }).selectOption("10:00");
   page.on("dialog", (prompt) => prompt.accept());
   await add.getByRole("button", { name: "Add appointment" }).click();
-  await expect(page.getByText("Appointment saved.")).toBeVisible();
+  await expect(page.getByText("Appointment added successfully.")).toBeVisible();
   await page.getByRole("button", { name: "Add Appointment" }).first().click();
   const availability = page.getByRole("dialog", { name: "Add appointment" });
   await availability.locator('input[name="date"]').fill(date);
@@ -59,7 +59,7 @@ test("guest appointment availability survives reload and updates after cancellat
   const edit = page.getByRole("dialog", { name: "Edit appointment" });
   await edit.getByRole("textbox", { name: "Guest name" }).fill(editedName);
   await edit.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.getByText("Appointment updated.")).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText("Appointment updated successfully.")).toBeVisible({ timeout: 20_000 });
   await page.getByRole("textbox", { name: "Search appointments" }).fill(editedName);
   await page.getByRole("row", { name: new RegExp(editedName) }).locator(`summary[aria-label="More actions for ${editedName}"]`).click();
   await page.getByRole("button", { name: "Change status" }).click();
@@ -85,7 +85,7 @@ test("guest appointment availability survives reload and updates after cancellat
     await form.getByRole("combobox", { name: "Appointment time" }).selectOption("10:00");
   }
   await Promise.all(attempts.map((attempt) => attempt.getByRole("dialog", { name: "Add appointment" }).getByRole("button", { name: "Add appointment" }).click()));
-  await expect.poll(async () => Number(await page.getByText("Appointment saved.").count()) + Number(await secondPage.getByText("Appointment saved.").count())).toBe(1);
+  await expect.poll(async () => Number(await page.getByText("Appointment added successfully.").count()) + Number(await secondPage.getByText("Appointment added successfully.").count())).toBe(1);
   await expect.poll(async () => Number(await page.getByText("Appointment time is no longer available.").count()) + Number(await secondPage.getByText("Appointment time is no longer available.").count())).toBe(1);
   await secondPage.close();
 });
