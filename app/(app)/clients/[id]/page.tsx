@@ -14,6 +14,7 @@ import actionStyles from "./record-actions.module.css";
 import EditClientDialog from "./edit-client-dialog";
 import AddClientAppointmentDialog from "./add-appointment-dialog";
 import ClientProcedures from "@/components/client-procedures";
+import ClientSessions from "@/components/client-sessions";
 import RecordNotes from "@/components/record-notes";
 
 function displayDate(value: string) {
@@ -71,6 +72,7 @@ export default function ClientDetailPage() {
         <section className={styles.card} aria-labelledby="representation-heading"><div className={styles.cardHeader}><span className={styles.icon}><BriefcaseBusiness size={20} aria-hidden="true" /></span><div><h2 id="representation-heading">Legal Representation</h2></div></div>{client.attorneyId ? <dl className={styles.sideDetails}><Detail label="Name of attorney" value={client.attorneyName} /><Detail label="Contact number" value={client.attorneyContact} /><Detail label="Email address" value={client.attorneyEmail} /></dl> : <p className={styles.noAttorney}>No current attorney</p>}</section>
         {(attorneyHistory.length > 0 || attorneyHistoryError) && <section className={styles.card} aria-labelledby="former-attorneys-heading"><div className={styles.cardHeader}><span className={styles.icon}><BriefcaseBusiness size={20} aria-hidden="true" /></span><div><h2 id="former-attorneys-heading">Former attorney history</h2></div></div>{attorneyHistoryError ? <p className={styles.noAttorney} role="alert">Attorney history could not be loaded. Reload to try again.</p> : <ul className={styles.formerAttorneys}>{attorneyHistory.map((entry) => <li key={entry.id}><strong>{entry.attorneyName}</strong><span>Link removed when client was restored · {new Intl.DateTimeFormat("en-PH", { timeZone: "Asia/Manila", year: "numeric", month: "short", day: "numeric" }).format(new Date(entry.detachedAt))}</span></li>)}</ul>}</section>}
         <section className={styles.card} aria-labelledby="status-heading"><div className={styles.cardHeader}><span className={styles.icon}><CalendarDays size={20} aria-hidden="true" /></span><div><h2 id="status-heading">Status</h2></div></div>{role === "staff" ? <p>{client.status}</p> : <><label className={styles.statusControl} htmlFor="client-status">Client status<select id="client-status" value={client.status} onChange={(event) => setStatus(client.id, event.target.value as ClientStatus)}><option value="Active">Active</option><option value="Inactive">Inactive</option></select></label><p className={styles.statusHint}>Changes are saved to the client record.</p></>}</section>
+        <ClientSessions clientId={id} />
       </div>
     </div>
     <ClientProcedures clientId={id} />

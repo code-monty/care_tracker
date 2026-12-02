@@ -10,6 +10,9 @@ describe("activity log presentation", () => {
     expect(activityDescription({ action: "complete", entity_type: "client_procedures" })).toBe("Completed client procedure");
     expect(activityDescription({ action: "status_change", entity_type: "client_procedures" })).toBe("Reopened client procedure");
     expect(activityDescription({ action: "pin", entity_type: "client_procedure_notes" })).toBe("Pinned procedure note");
+    expect(activityDescription({ action: "create", entity_type: "client_sessions" })).toBe("Added session date");
+    expect(activityDescription({ action: "update", entity_type: "client_sessions" })).toBe("Updated session date");
+    expect(activityDescription({ action: "delete", entity_type: "client_sessions" })).toBe("Deleted session date");
   });
   it("shows Manila time in 12-hour format without seconds", () => {
     expect(formatLogDateTime("2026-10-28T05:53:03.123Z").time).toBe("1:53 PM");

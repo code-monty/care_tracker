@@ -1,0 +1,355 @@
+.card {
+  min-width: 0;
+  padding: 1.4rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  box-shadow: 0 1px 2px #0000000d;
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.headerText {
+  min-width: 0;
+}
+
+.cardHeader h2 {
+  font-size: 1.13rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.cardHeader p {
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 0.65rem;
+  color: var(--brand);
+  background: var(--hover);
+}
+
+.addButton {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex: none;
+  min-height: 2.2rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--brand) 45%, var(--line));
+  border-radius: 0.5rem;
+  color: var(--brand);
+  background: var(--hover);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.addButton:hover {
+  background: color-mix(in srgb, var(--brand) 16%, var(--surface));
+}
+
+.addButton:focus-visible,
+.iconAction:focus-visible,
+.dialog :is(button, input, select):focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.list {
+  display: grid;
+  gap: 0.65rem;
+  max-height: 15.5rem;
+  overflow-y: auto;
+  margin: 1.1rem 0 0;
+  padding: 0 0.2rem 0 0;
+  list-style: none;
+  scrollbar-gutter: stable;
+}
+
+.sessionRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 0.55rem;
+  background: color-mix(in srgb, var(--hover) 65%, var(--surface));
+}
+
+.sessionRowHighlight {
+  border-color: color-mix(in srgb, var(--brand) 60%, var(--line));
+}
+
+.sessionInfo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sessionLabel {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.sessionDate {
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rowActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  flex: none;
+}
+
+.iconAction {
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 0.4rem;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.iconAction:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.deleteAction:hover {
+  color: #e36060;
+  background: #d04b4b1a;
+}
+
+.iconAction:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.empty,
+.error {
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.empty {
+  color: var(--muted);
+}
+
+.error {
+  color: #e36060;
+  font-weight: 600;
+}
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: min(28rem, calc(100vw - 2rem));
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  color: var(--text);
+  background: var(--surface);
+  font-family: var(--font-app-montserrat), Arial, Helvetica, sans-serif;
+  box-shadow: 0 25px 50px -12px #00000066;
+}
+
+.dialog :is(button, input, select) {
+  font-family: inherit;
+}
+
+.dialog:not([open]) {
+  display: none;
+}
+
+.dialog::backdrop {
+  background: #0f172a99;
+  backdrop-filter: blur(4px);
+}
+
+.dialogHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.dialogTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.dialogTitle svg {
+  color: var(--brand);
+}
+
+.dialogTitle h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.closeButton {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.closeButton:hover {
+  background: var(--hover);
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+  padding: 1.2rem 1.25rem 1.3rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: 2.65rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  color: var(--text);
+  background: var(--surface);
+  color-scheme: dark;
+  font-size: 0.86rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+:global([data-theme="light"]) .field input,
+:global([data-theme="light"]) .field select {
+  color-scheme: light;
+}
+
+.switchPreset {
+  justify-self: start;
+  margin-top: 0.15rem;
+  border: 0;
+  padding: 0;
+  color: var(--brand);
+  background: transparent;
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-transform: none;
+  letter-spacing: normal;
+  cursor: pointer;
+}
+
+.dialogError {
+  color: #e36060;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.formActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin-top: 0.25rem;
+}
+
+.primaryButton,
+.secondaryButton {
+  min-height: 2.55rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.5rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primaryButton {
+  border: 0;
+  color: #fff;
+  background: #006948;
+}
+
+.primaryButton:hover {
+  background: #00543a;
+}
+
+.secondaryButton {
+  border: 1px solid #d04b4b;
+  color: #e36060;
+  background: transparent;
+}
+
+.secondaryButton:hover {
+  background: #d04b4b1a;
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .card {
+    padding: 1rem;
+  }
+
+  .cardHeader {
+    flex-wrap: wrap;
+  }
+
+  .sessionInfo {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.2rem;
+  }
+}

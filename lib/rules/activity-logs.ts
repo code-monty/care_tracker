@@ -1,6 +1,6 @@
 import type { LogRow } from "@/lib/data/activity-logs";
 
-const nouns: Record<string, string> = { clients: "client", attorneys: "attorney", respondents: "respondent", appointments: "appointment", tasks: "task", profiles: "user", notes: "note", note_replies: "note reply", client_procedures: "client procedure", client_procedure_notes: "procedure note" };
+const nouns: Record<string, string> = { clients: "client", attorneys: "attorney", respondents: "respondent", appointments: "appointment", tasks: "task", profiles: "user", notes: "note", note_replies: "note reply", client_procedures: "client procedure", client_procedure_notes: "procedure note", client_sessions: "session date" };
 const verbs: Record<string, string> = { create: "Added", update: "Updated", delete: "Deleted", pin: "Pinned", unpin: "Unpinned", profile_picture_update: "Updated picture for", archive: "Archived", restore: "Restored", approve: "Approved", role_change: "Changed role for", deactivate: "Deactivated", reactivate: "Reactivated", email_change: "Changed email for", password_reset: "Reset password for", password_change: "Changed password for", export: "Exported" };
 
 export function activityDescription(row: Pick<LogRow, "action" | "entity_type">) {
