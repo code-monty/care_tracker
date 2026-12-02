@@ -150,3 +150,252 @@ test("animated pop-up toast appears for client and appointment actions", async (
     }
   }
 });
+
+async function expectToast(page: Page, text: string) {
+  const toast = page.getByRole("status").filter({ hasText: text }).last();
+  await expect(toast).toBeVisible({ timeout: 30_000 });
+  const animationName = await toast.evaluate((el) => getComputedStyle(el).animationName);
+  expect(animationName).not.toBe("none");
+  await toast.getByRole("button", { name: "Dismiss notification" }).click({ force: true });
+  await expect(page.getByRole("status").filter({ hasText: text })).toHaveCount(0);
+}
+
+test("animated pop-up toast appears for remaining client, attorney, users, and activity log tasks", async ({ page }) => {
+  test.setTimeout(180_000);
+  const env = localEnvironment();
+  const db = createClient(env.NEXT_PUBLIC_SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
+  const suffix = randomUUID().slice(0, 8);
+  const password = `Test-${randomUUID()}-aA1!`;
+  const adminEmail = `toast-all-admin-${suffix}@example.test`;
+  const createdUserEmail = `toast-all-user-${suffix}@example.test`;
+  const pendingUserEmail = `toast-all-pending-${suffix}@example.test`;
+  const clientName = `Fake Toast All Client ${suffix}`;
+  const attorneyName = `Fake Toast All Attorney ${suffix}`;
+  const editedAttorneyName = `Fake Toast All Attorney Edited ${suffix}`;
+  const createdUsers: string[] = [];
+  let clientId: string | undefined;
+  let attorneyId: string | undefined;
+
+  try {
+    const { data: adminAuth, error: adminErr } = await db.auth.admin.createUser({ email: adminEmail, password, email_confirm: true });
+    if (adminErr || !adminAuth.user) throw adminErr ?? new Error("Unable to create admin user");
+    const adminId = adminAuth.user.id;
+    createdUsers.push(adminId);
+    const { error: adminProfileErr } = await db.from("profiles").update({ role: "admin", status: "active" }).eq("id", adminId);
+    if (adminProfileErr) throw adminProfileErr;
+
+    const { data: pendingAuth, error: pendingErr } = await db.auth.admin.createUser({ email: pendingUserEmail, password, email_confirm: true });
+    if (pendingErr || !pendingAuth.user) throw pendingErr ?? new Error("Unable to create pending user");
+    createdUsers.push(pendingAuth.user.id);
+
+    const { data: attorney, error: attorneyErr } = await db
+      .from("attorneys")
+      .insert({ full_name: attorneyName, contact_no: "0912-345-6789", email: `toast-all-atty-${suffix}@example.test` })
+      .select("id")
+      .single();
+    if (attorneyErr || !attorney) throw attorneyErr ?? new Error("Unable to create attorney");
+    attorneyId = attorney.id;
+
+    const { data: client, error: clientErr } = await db
+      .from("clients")
+      .insert({
+        full_name: clientName,
+        birthdate: "1990-01-01",
+        sex: "Female",
+        birthplace: "Manila",
+        contact_no: "0912-345-6789",
+        email: `toast-all-p-${suffix}@example.test`,
+        address: "Fake address",
+        attorney_id: attorneyId,
+        created_by: adminId,
+      })
+      .select("id")
+      .single();
+    if (clientErr || !client) throw clientErr ?? new Error("Unable to create client");
+    clientId = client.id;
+
+    const { error: respErr } = await db.from("respondents").insert({
+      client_id: clientId,
+      full_name: `Fake Toast All Resp ${suffix}`,
+      birthdate: "1991-01-01",
+      sex: "Male",
+      birthplace: "Quezon City",
+      contact_no: "0912-345-6789",
+      email: `toast-all-r-${suffix}@example.test`,
+      address: "Fake address",
+    });
+    if (respErr) throw respErr;
+
+    await signInAs(page, env, adminId, adminEmail, password);
+
+    // 1. Remaining Client Detail actions: status, sessions, procedures, notes, and restore
+    await page.goto(`/clients/${clientId}`);
+    await page.getByLabel("Client status").selectOption("Inactive");
+    await expectToast(page, "Client status updated successfully.");
+
+    const sessionSection = page.getByRole("region", { name: "Session Dates" });
+    await sessionSection.getByRole("button", { name: "Add Session" }).click();
+    const sessionDialog = page.getByRole("dialog", { name: "Add Session" });
+    await sessionDialog.getByLabel("Date").fill("2026-12-10");
+    await sessionDialog.getByRole("button", { name: "Save" }).click();
+    await expectToast(page, "Session date added successfully.");
+
+    await sessionSection.getByRole("button", { name: "Edit 1st Session" }).click();
+    const editSessionDialog = page.getByRole("dialog", { name: "Edit Session" });
+    await editSessionDialog.getByLabel("Date").fill("2026-12-11");
+    await editSessionDialog.getByRole("button", { name: "Save" }).click();
+    await expectToast(page, "Session date updated successfully.");
+
+    page.once("dialog", (dialog) => dialog.accept());
+    await sessionSection.getByRole("button", { name: "Delete 1st Session" }).click();
+    await expectToast(page, "Session date deleted.");
+
+    const procSection = page.getByRole("region", { name: "Procedures / Requirements" });
+    const batteryRow = procSection.locator("tr").filter({ hasText: "Battery of Exams" });
+    await batteryRow.getByLabel("Date created for Battery of Exams").fill("2026-12-01");
+    await expectToast(page, "Procedure date updated successfully.");
+    await batteryRow.getByRole("checkbox", { name: "Mark Battery of Exams completed" }).click();
+    await expectToast(page, "Procedure marked as completed.");
+    await batteryRow.getByRole("checkbox", { name: "Mark Battery of Exams completed" }).click();
+    await expectToast(page, "Procedure marked as incomplete.");
+
+    await batteryRow.getByRole("button", { name: "Add note" }).click();
+    await batteryRow.getByRole("textbox", { name: "Note for Battery of Exams" }).fill(`Fake proc toast note ${suffix}`);
+    await batteryRow.getByRole("button", { name: "Save note" }).click();
+    await expectToast(page, "Procedure note added successfully.");
+
+    const procNoteCard = batteryRow.locator("article").filter({ hasText: `Fake proc toast note ${suffix}` });
+    await procNoteCard.getByRole("button", { name: "Pin note" }).click();
+    await expectToast(page, "Procedure note pinned.");
+    await procNoteCard.getByRole("button", { name: "Unpin note" }).click();
+    await expectToast(page, "Procedure note unpinned.");
+    await procNoteCard.getByRole("button", { name: "Edit note" }).click();
+    await batteryRow.getByRole("textbox", { name: "Edit note" }).fill(`Fake proc toast note edited ${suffix}`);
+    await batteryRow.getByRole("button", { name: "Save changes" }).click();
+    await expectToast(page, "Procedure note updated successfully.");
+    page.once("dialog", (dialog) => dialog.accept());
+    await batteryRow.locator("article").filter({ hasText: `Fake proc toast note edited ${suffix}` }).getByRole("button", { name: "Delete note" }).click();
+    await expectToast(page, "Procedure note deleted.");
+
+    const clientNotes = page.getByRole("region", { name: "Notes" });
+    await clientNotes.getByRole("button", { name: "Add Note" }).click();
+    await clientNotes.getByRole("textbox", { name: "Note", exact: true }).fill(`Fake client note ${suffix}`);
+    await clientNotes.getByRole("button", { name: "Save note" }).click();
+    await expectToast(page, "Note added successfully.");
+
+    const clientNoteCard = clientNotes.locator("article").first();
+    await expect(clientNoteCard).toContainText(`Fake client note ${suffix}`);
+    await clientNoteCard.getByRole("button", { name: "Pin note" }).click();
+    await expectToast(page, "Note pinned.");
+    await clientNoteCard.getByRole("button", { name: "Unpin note" }).click();
+    await expectToast(page, "Note unpinned.");
+    await clientNoteCard.getByRole("button", { name: /Reply to note by/ }).click();
+    await clientNoteCard.getByRole("textbox", { name: "Reply", exact: true }).fill(`Fake client reply ${suffix}`);
+    await clientNoteCard.getByRole("button", { name: "Save reply" }).click();
+    await expectToast(page, "Reply added successfully.");
+    await clientNoteCard.getByRole("button", { name: "Edit reply" }).click();
+    await clientNoteCard.getByRole("textbox", { name: "Edit reply", exact: true }).fill(`Fake client reply edited ${suffix}`);
+    await clientNoteCard.getByRole("button", { name: "Save changes" }).click();
+    await expectToast(page, "Reply updated successfully.");
+    page.once("dialog", (dialog) => dialog.accept());
+    await clientNoteCard.getByRole("button", { name: "Delete reply" }).click();
+    await expectToast(page, "Reply deleted.");
+    await clientNoteCard.getByRole("button", { name: "Edit note" }).click();
+    await clientNoteCard.getByRole("textbox", { name: "Edit note", exact: true }).fill(`Fake client note edited ${suffix}`);
+    await clientNoteCard.getByRole("button", { name: "Save changes" }).click();
+    await expectToast(page, "Note updated successfully.");
+    page.once("dialog", (dialog) => dialog.accept());
+    await clientNoteCard.getByRole("button", { name: "Delete note" }).click();
+    await expectToast(page, "Note deleted.");
+
+    // Archive and restore client
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Archive client" }).click();
+    await expect(page).toHaveURL(/\/clients$/, { timeout: 30_000 });
+    await expectToast(page, "Client archived.");
+
+    await page.goto("/clients/archived");
+    await page.getByRole("row").filter({ hasText: clientName }).getByRole("button", { name: "Restore" }).click();
+    await expectToast(page, "Client restored successfully.");
+
+    // 2. Attorney actions: edit, notes, archive (persisting across redirect), and restore
+    await page.goto(`/attorneys/${attorneyId}`);
+    await page.getByRole("button", { name: "Edit attorney" }).click();
+    const editAttyDialog = page.getByRole("dialog", { name: "Edit attorney information" });
+    await editAttyDialog.getByLabel("Full name").fill(editedAttorneyName);
+    await editAttyDialog.getByRole("button", { name: "Save changes" }).click();
+    await expectToast(page, "Attorney updated successfully.");
+
+    const attyNotes = page.getByRole("region", { name: "Notes" });
+    await attyNotes.getByRole("button", { name: "Add Note" }).click();
+    await attyNotes.getByRole("textbox", { name: "Note", exact: true }).fill(`Fake attorney note ${suffix}`);
+    await attyNotes.getByRole("button", { name: "Save note" }).click();
+    await expectToast(page, "Note added successfully.");
+    page.once("dialog", (dialog) => dialog.accept());
+    await attyNotes.locator("article").filter({ hasText: `Fake attorney note ${suffix}` }).getByRole("button", { name: "Delete note" }).click();
+    await expectToast(page, "Note deleted.");
+
+    // Archive client via DB so attorney has 0 linked clients and can be archived
+    await db.from("clients").update({ is_archived: true }).eq("id", clientId);
+    await page.reload();
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Archive attorney" }).click();
+    await expect(page).toHaveURL(/\/attorneys$/, { timeout: 30_000 });
+    await expectToast(page, "Attorney archived.");
+
+    await page.goto("/attorneys/archived");
+    await page.getByRole("row").filter({ hasText: editedAttorneyName }).getByRole("button", { name: "Restore" }).click();
+    await expectToast(page, "Attorney restored successfully.");
+
+    // 3. Admin Users actions
+    await page.goto("/admin/users");
+    await page.getByRole("button", { name: "Add user" }).click();
+    const addUserDialog = page.getByRole("dialog", { name: "Add user" });
+    await addUserDialog.getByLabel("Full name").fill(`Fake Toast User ${suffix}`);
+    await addUserDialog.getByLabel("Email address").fill(createdUserEmail);
+    await addUserDialog.getByRole("button", { name: "Create user" }).click();
+    await expectToast(page, "Account created. A temporary password was sent to the user's registered email.");
+
+    const { data: createdProfile } = await db.from("profiles").select("id").eq("email", createdUserEmail).single();
+    if (createdProfile) createdUsers.push(createdProfile.id);
+
+    await page.getByRole("textbox", { name: "Search users" }).fill(createdUserEmail);
+    const userRow = page.getByRole("row", { name: new RegExp(createdUserEmail) });
+    await userRow.getByRole("button", { name: "Edit" }).click();
+    const editUserDialog = page.getByRole("dialog", { name: "Edit user" });
+    await editUserDialog.getByLabel("Full name").fill(`Fake Toast User Edited ${suffix}`);
+    await editUserDialog.getByRole("button", { name: "Save changes" }).click();
+    await expectToast(page, "User updated successfully.");
+
+    page.once("dialog", (dialog) => dialog.accept());
+    await userRow.getByRole("button", { name: "Reset password" }).click();
+    await expectToast(page, "Temporary password sent to the user's registered email.");
+
+    page.once("dialog", (dialog) => dialog.accept());
+    await userRow.getByRole("button", { name: "Deactivate" }).click();
+    await expectToast(page, "User account deactivated.");
+
+    page.once("dialog", (dialog) => dialog.accept());
+    await userRow.getByRole("button", { name: "Reactivate" }).click();
+    await expectToast(page, "User account reactivated.");
+
+    await page.getByRole("textbox", { name: "Search users" }).fill(pendingUserEmail);
+    const pendingRow = page.getByRole("row", { name: new RegExp(pendingUserEmail) });
+    page.once("dialog", (dialog) => dialog.accept());
+    await pendingRow.getByRole("button", { name: "Approve" }).click();
+    await expectToast(page, "User account approved.");
+
+    // 4. Activity Logs CSV export
+    await page.goto("/admin/logs");
+    const downloadPromise = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Export to CSV" }).click();
+    await downloadPromise;
+    await expectToast(page, "Activity logs exported successfully.");
+  } finally {
+    if (clientId) await db.from("clients").delete().eq("id", clientId);
+    if (attorneyId) await db.from("attorneys").delete().eq("id", attorneyId);
+    for (const userId of createdUsers) {
+      await db.from("profiles").update({ status: "disabled" }).eq("id", userId);
+    }
+  }
+});

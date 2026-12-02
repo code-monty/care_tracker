@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { updateOwnPicture } from "@/lib/actions/personal-settings";
+import { useToast } from "@/components/toast-provider";
 import styles from "./settings.module.css";
 
 async function compressPicture(file: File) {
@@ -30,6 +31,7 @@ export function PersonalSettings({ title = "Personal settings", name: initialNam
   title?: string; name: string; email: string; hasPicture: boolean; pictureVersion: string;
 }) {
   const router = useRouter();
+  const { showToast } = useToast();
   const [name, setName] = useState(initialName);
   const [currentPassword, setCurrentPassword] = useState("");
   const [password, setPassword] = useState("");
@@ -43,8 +45,12 @@ export function PersonalSettings({ title = "Personal settings", name: initialNam
     try {
       const response = await fetch("/api/settings/name", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name }) });
       const result = await response.json() as { error?: string; success?: boolean };
-      setMessages((current) => ({ ...current, name: result.error ?? "Name saved." }));
-      if (result.success) router.refresh();
+      if (result.success) {
+        showToast("Name saved.");
+        router.refresh();
+      } else {
+        setMessages((current) => ({ ...current, name: result.error ?? "Unable to save your name." }));
+      }
     } catch { setMessages((current) => ({ ...current, name: "Unable to save your name." })); }
     finally { setBusy(""); }
   }
@@ -54,8 +60,12 @@ export function PersonalSettings({ title = "Personal settings", name: initialNam
     try {
       const response = await fetch("/api/settings/password", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ currentPassword, password, confirmation }) });
       const result = await response.json() as { error?: string; success?: boolean };
-      setMessages((current) => ({ ...current, password: result.error ?? "Password changed." }));
-      if (result.success) { setCurrentPassword(""); setPassword(""); setConfirmation(""); }
+      if (result.success) {
+        setCurrentPassword(""); setPassword(""); setConfirmation("");
+        showToast("Password changed.");
+      } else {
+        setMessages((current) => ({ ...current, password: result.error ?? "Unable to change your password." }));
+      }
     } catch { setMessages((current) => ({ ...current, password: "Unable to change your password." })); }
     finally { setBusy(""); }
   }
@@ -71,8 +81,13 @@ export function PersonalSettings({ title = "Personal settings", name: initialNam
       const compressed = await compressPicture(picture);
       const form = new FormData(); form.set("original", picture); form.set("picture", compressed);
       const result = await updateOwnPicture(form);
-      setMessages((current) => ({ ...current, picture: result.error ?? "Profile picture saved." }));
-      if (result.success) { setPicture(null); router.refresh(); }
+      if (result.success) {
+        setPicture(null);
+        showToast("Profile picture saved.");
+        router.refresh();
+      } else {
+        setMessages((current) => ({ ...current, picture: result.error ?? "Unable to upload the picture." }));
+      }
     } catch (error) {
       setMessages((current) => ({ ...current, picture: error instanceof Error ? error.message : "Unable to process the picture." }));
     } finally { setBusy(""); }
@@ -89,7 +104,7 @@ export function PersonalSettings({ title = "Personal settings", name: initialNam
           </div>
           <input id="profile-picture" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setPicture(event.target.files?.[0] ?? null)} />
           <button type="submit" disabled={!picture || Boolean(busy)}>{busy === "picture" ? "Uploading…" : "Upload picture"}</button>
-          {messages.picture && <p role="status" className={styles.message}>{messages.picture}</p>}
+          {messages.picture && <p role="alert" className={styles.message}>{messages.picture}</p>}
         </form>
         <form onSubmit={saveName} className={styles.form}>
           <label htmlFor="profile-name">Name</label>
@@ -98,7 +113,7 @@ export function PersonalSettings({ title = "Personal settings", name: initialNam
           <input id="profile-email" value={email} readOnly aria-describedby="email-help" />
           <p id="email-help">Contact an Admin to change your email address.</p>
           <button type="submit" disabled={Boolean(busy)}>{busy === "name" ? "Saving…" : "Save name"}</button>
-          {messages.name && <p role="status" className={styles.message}>{messages.name}</p>}
+          {messages.name && <p role="alert" className={styles.message}>{messages.name}</p>}
         </form>
       </section>
       <section className={styles.panel}><h2>Change password</h2>
@@ -111,7 +126,7 @@ export function PersonalSettings({ title = "Personal settings", name: initialNam
           <label htmlFor="confirm-password">Confirm new password</label>
           <input id="confirm-password" type="password" autoComplete="new-password" required value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />
           <button type="submit" disabled={Boolean(busy)}>{busy === "password" ? "Saving…" : "Change password"}</button>
-          {messages.password && <p role="status" className={styles.message}>{messages.password}</p>}
+          {messages.password && <p role="alert" className={styles.message}>{messages.password}</p>}
         </form>
       </section>
     </div>

@@ -15,6 +15,7 @@ import {
   isPresetSessionLabel,
   suggestNextSessionLabel,
 } from "@/lib/rules/sessions";
+import { useToast } from "@/components/toast-provider";
 import styles from "./client-sessions.module.css";
 
 const sessionDateFormat = new Intl.DateTimeFormat("en-US", {
@@ -176,6 +177,7 @@ function SessionDialog({
 }
 
 export default function ClientSessions({ clientId }: { clientId: string }) {
+  const { showToast } = useToast();
   const [sessions, setSessions] = useState<ClientSession[]>([]);
   const [role, setRole] = useState("");
   const [loading, setLoading] = useState(true);
@@ -231,22 +233,23 @@ export default function ClientSessions({ clientId }: { clientId: string }) {
     setSaving(true);
     setActionError("");
     try {
-      const payload =
-        dialogMode === "edit" && editingSession
-          ? await updateClientSession({
-              clientId,
-              sessionId: editingSession.id,
-              sessionLabel,
-              sessionDate,
-            })
-          : await addClientSession({
-              clientId,
-              sessionLabel,
-              sessionDate,
-            });
+      const isEditing = dialogMode === "edit" && editingSession;
+      const payload = isEditing
+        ? await updateClientSession({
+            clientId,
+            sessionId: editingSession.id,
+            sessionLabel,
+            sessionDate,
+          })
+        : await addClientSession({
+            clientId,
+            sessionLabel,
+            sessionDate,
+          });
       setSessions(payload.sessions);
       setDialogMode(null);
       setEditingSession(null);
+      showToast(isEditing ? "Session date updated successfully." : "Session date added successfully.");
     } catch (cause) {
       setActionError(cause instanceof Error ? cause.message : "Unable to save session date.");
     } finally {
@@ -263,6 +266,7 @@ export default function ClientSessions({ clientId }: { clientId: string }) {
     try {
       const payload = await deleteClientSession({ clientId, sessionId: session.id });
       setSessions(payload.sessions);
+      showToast("Session date deleted.");
     } catch (cause) {
       setActionError(cause instanceof Error ? cause.message : "Unable to delete session date.");
     } finally {

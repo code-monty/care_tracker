@@ -14,6 +14,7 @@ import {
   type ProcedureNote,
 } from "@/lib/actions/procedures";
 import { canEditProcedureTracking, canManageProcedureNote } from "@/lib/rules/procedures";
+import { useToast } from "@/components/toast-provider";
 import styles from "./client-procedures.module.css";
 
 const displayDateFormat = new Intl.DateTimeFormat("en-PH", {
@@ -54,6 +55,7 @@ function isCommitReadyDate(value: string): boolean {
 }
 
 export default function ClientProcedures({ clientId }: { clientId: string }) {
+  const { showToast } = useToast();
   const [procedures, setProcedures] = useState<ClientProcedure[]>([]);
   const [user, setUser] = useState<{ id: string; name: string; role: string } | null>(null);
   const [loading, setLoading] = useState(true);
@@ -99,7 +101,7 @@ export default function ClientProcedures({ clientId }: { clientId: string }) {
   const canEditTracking = Boolean(user && canEditProcedureTracking(user.role));
 
   async function commitDateCreated(procedure: ClientProcedure, rawValue: string) {
-    if (!canEditTracking) return;
+    if (!canEditTracking || pendingDateId === procedure.id) return;
     const normalized = rawValue.trim();
     if (normalized === (procedure.dateCreated ?? "")) return;
     if (normalized !== "" && !/^\d{4}-\d{2}-\d{2}$/.test(normalized)) return;
@@ -115,6 +117,7 @@ export default function ClientProcedures({ clientId }: { clientId: string }) {
       setProcedures(payload.procedures);
       setUser(payload.user);
       syncDateDrafts(payload.procedures);
+      showToast("Procedure date updated successfully.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to save date created.");
       setDateDrafts((current) => ({ ...current, [procedure.id]: procedure.dateCreated ?? "" }));
@@ -132,6 +135,7 @@ export default function ClientProcedures({ clientId }: { clientId: string }) {
       setProcedures(payload.procedures);
       setUser(payload.user);
       syncDateDrafts(payload.procedures);
+      showToast(checked ? "Procedure marked as completed." : "Procedure marked as incomplete.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to update status.");
     } finally {
@@ -153,6 +157,7 @@ export default function ClientProcedures({ clientId }: { clientId: string }) {
       setUser(payload.user);
       setAddingProcedureId(null);
       setNewNoteBody("");
+      showToast("Procedure note added successfully.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to save note.");
     } finally {
@@ -174,6 +179,7 @@ export default function ClientProcedures({ clientId }: { clientId: string }) {
       setUser(payload.user);
       setEditNoteId(null);
       setEditNoteBody("");
+      showToast("Procedure note updated successfully.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to update note.");
     } finally {
@@ -193,6 +199,7 @@ export default function ClientProcedures({ clientId }: { clientId: string }) {
         setEditNoteId(null);
         setEditNoteBody("");
       }
+      showToast("Procedure note deleted.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to delete note.");
     } finally {
@@ -207,6 +214,7 @@ export default function ClientProcedures({ clientId }: { clientId: string }) {
       const payload = await setProcedureNotePinned(clientId, note.id, !note.pinned);
       setProcedures(payload.procedures);
       setUser(payload.user);
+      showToast(note.pinned ? "Procedure note unpinned." : "Procedure note pinned.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Unable to change pin.");
     } finally {

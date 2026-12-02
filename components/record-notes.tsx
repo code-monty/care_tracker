@@ -14,6 +14,7 @@ import {
   type NoteReply,
   type RecordNote,
 } from "@/lib/actions/notes";
+import { useToast } from "@/components/toast-provider";
 import styles from "./record-notes.module.css";
 
 type Target = { kind: "client" | "attorney"; id: string };
@@ -29,6 +30,7 @@ function Attribution({ entry, reply = false }: { entry: NoteReply; reply?: boole
 }
 
 export default function RecordNotes({ target }: { target: Target }) {
+  const { showToast } = useToast();
   const { kind, id } = target;
   const [notes, setNotes] = useState<RecordNote[]>([]);
   const [user, setUser] = useState<{ id: string; name: string; role: string } | null>(null);
@@ -67,13 +69,18 @@ export default function RecordNotes({ target }: { target: Target }) {
     try {
       const result = await addRecordNote(target, body);
       setNotes(result.notes); setUser(result.user); setBody(""); setEditing(false); setPreviewAt(null);
+      showToast("Note added successfully.");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to save note."); }
     finally { setSaving(false); }
   }
 
   async function changePin(note: RecordNote) {
     setPendingPinId(note.id); setError("");
-    try { const result = await setRecordNotePinned(target, note.id, !note.pinned); setNotes(result.notes); }
+    try {
+      const result = await setRecordNotePinned(target, note.id, !note.pinned);
+      setNotes(result.notes);
+      showToast(note.pinned ? "Note unpinned." : "Note pinned.");
+    }
     catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to change pin."); }
     finally { setPendingPinId(null); }
   }
@@ -85,6 +92,7 @@ export default function RecordNotes({ target }: { target: Target }) {
     try {
       const result = await addRecordNoteReply(target, noteId, replyBody);
       setNotes(result.notes); setReplyBody(""); setReplyNoteId(null); setReplyPreviewAt(null);
+      showToast("Reply added successfully.");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to save reply."); }
     finally { setSaving(false); }
   }
@@ -96,6 +104,7 @@ export default function RecordNotes({ target }: { target: Target }) {
     try {
       const result = await updateRecordNote(target, noteId, editNoteBody);
       setNotes(result.notes); setEditNoteId(null); setEditNoteBody("");
+      showToast("Note updated successfully.");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to update note."); }
     finally { setSaving(false); }
   }
@@ -109,6 +118,7 @@ export default function RecordNotes({ target }: { target: Target }) {
       setNotes(result.notes);
       if (editNoteId === note.id) { setEditNoteId(null); setEditNoteBody(""); }
       if (replyNoteId === note.id) { setReplyNoteId(null); setReplyBody(""); }
+      showToast("Note deleted.");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to delete note."); }
     finally { setPendingDeleteId(null); }
   }
@@ -120,6 +130,7 @@ export default function RecordNotes({ target }: { target: Target }) {
     try {
       const result = await updateRecordNoteReply(target, noteId, replyId, editReplyBody);
       setNotes(result.notes); setEditReplyId(null); setEditReplyBody("");
+      showToast("Reply updated successfully.");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to update reply."); }
     finally { setSaving(false); }
   }
@@ -131,6 +142,7 @@ export default function RecordNotes({ target }: { target: Target }) {
       const result = await deleteRecordNoteReply(target, noteId, replyId);
       setNotes(result.notes);
       if (editReplyId === replyId) { setEditReplyId(null); setEditReplyBody(""); }
+      showToast("Reply deleted.");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to delete reply."); }
     finally { setPendingDeleteId(null); }
   }

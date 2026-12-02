@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArchiveRestore, ChevronLeft, ChevronRight } from "lucide-react";
 import { restoreAttorneyRecord, restoreClientRecord } from "@/lib/actions/records";
+import { useToast } from "@/components/toast-provider";
 import styles from "../clients.module.css";
 import archivedStyles from "./restore-list.module.css";
 
@@ -11,6 +12,7 @@ const PAGE_SIZE = 10;
 
 export default function RestoreList({ kind, records }: { kind: "client" | "attorney"; records: { id: string; full_name: string }[] }) {
   const router = useRouter();
+  const { showToast } = useToast();
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [page, setPage] = useState(1);
@@ -23,7 +25,12 @@ export default function RestoreList({ kind, records }: { kind: "client" | "attor
 
   async function restore(id: string) {
     setBusy(id); setError("");
-    try { if (kind === "client") await restoreClientRecord(id); else await restoreAttorneyRecord(id); router.refresh(); }
+    try {
+      if (kind === "client") await restoreClientRecord(id);
+      else await restoreAttorneyRecord(id);
+      showToast(kind === "client" ? "Client restored successfully." : "Attorney restored successfully.");
+      router.refresh();
+    }
     catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to restore record."); }
     finally { setBusy(""); }
   }

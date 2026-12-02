@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, X } from "lucide-react";
 import { archiveAttorneyRecord, updateAttorneyRecord } from "@/lib/actions/records";
+import { useToast } from "@/components/toast-provider";
 import formStyles from "../../clients/clients.module.css";
 import styles from "../../clients/[id]/record-actions.module.css";
 
@@ -11,6 +12,7 @@ type Attorney = { id: string; full_name: string; contact_no: string; email: stri
 
 export default function AttorneyActions({ attorney, linkedCount }: { attorney: Attorney; linkedCount: number }) {
   const router = useRouter();
+  const { showToast } = useToast();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [editing, setEditing] = useState(false);
   const [values, setValues] = useState(attorney);
@@ -21,7 +23,7 @@ export default function AttorneyActions({ attorney, linkedCount }: { attorney: A
 
   async function save(event: React.FormEvent) {
     event.preventDefault(); setSaving(true); setError("");
-    try { await updateAttorneyRecord(attorney.id, values); dialogRef.current?.close(); router.refresh(); }
+    try { await updateAttorneyRecord(attorney.id, values); dialogRef.current?.close(); showToast("Attorney updated successfully."); router.refresh(); }
     catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to save attorney."); }
     finally { setSaving(false); }
   }
@@ -29,7 +31,7 @@ export default function AttorneyActions({ attorney, linkedCount }: { attorney: A
   async function archive() {
     if (!window.confirm("Archive this attorney? The record will be hidden from lists. An Admin can restore it.")) return;
     setSaving(true); setError("");
-    try { await archiveAttorneyRecord(attorney.id); router.push("/attorneys"); router.refresh(); }
+    try { await archiveAttorneyRecord(attorney.id); showToast("Attorney archived."); router.push("/attorneys"); router.refresh(); }
     catch (cause) { setError(cause instanceof Error ? cause.message : "Unable to archive attorney."); }
     finally { setSaving(false); }
   }

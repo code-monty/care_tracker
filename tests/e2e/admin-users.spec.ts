@@ -70,7 +70,7 @@ test("Admin manages users and temporary passwords require a change", async ({ pa
     await expect(form.getByLabel("Role").locator("option")).toHaveText(["Staff", "Secretary", "Admin"]);
     await form.getByRole("button", { name: "Create user" }).click();
     await expect(form).toBeHidden({ timeout: 30_000 });
-    await expect(page.getByRole("status")).toHaveText("Account created. A temporary password was sent to the user's registered email.");
+    await expect(page.getByRole("status").filter({ hasText: "Account created. A temporary password was sent to the user's registered email." })).toBeVisible();
     await expect(page.getByRole("dialog", { name: "Temporary password" })).toBeHidden();
     const temporaryPassword = await latestTemporaryPasswordFor(request, targetEmail);
     expect(temporaryPassword).toMatch(/^[A-HJ-NP-Za-km-z2-9!@#$%]{10}$/);
@@ -115,7 +115,7 @@ test("Admin manages users and temporary passwords require a change", async ({ pa
     const revisedRow = page.getByRole("row", { name: new RegExp(revisedEmail) });
     await expect(revisedRow.getByText("Admin", { exact: true })).toBeVisible();
     await revisedRow.getByRole("button", { name: "Reset password" }).click();
-    await expect(page.getByRole("status")).toHaveText("Temporary password sent to the user's registered email.", { timeout: 30_000 });
+    await expect(page.getByRole("status").filter({ hasText: "Temporary password sent to the user's registered email." })).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole("dialog", { name: "Temporary password" })).toBeHidden();
     const resetPassword = await latestTemporaryPasswordFor(request, revisedEmail);
     expect(resetPassword).toMatch(/^[A-HJ-NP-Za-km-z2-9!@#$%]{10}$/);

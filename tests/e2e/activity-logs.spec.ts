@@ -53,8 +53,9 @@ test("Admin views, filters, and exports activity while Staff is denied", async (
     await expect(loginRow).toBeVisible();
     await expect(loginRow.getByRole("cell").nth(2)).toHaveText(/^\d{1,2}:\d{2} [AP]M$/);
     const downloadPromise = page.waitForEvent("download");
-    await page.getByRole("link", { name: "Export to CSV" }).click();
+    await page.getByRole("button", { name: "Export to CSV" }).click();
     const download = await downloadPromise;
+    await expect(page.getByRole("status").filter({ hasText: "Activity logs exported successfully." })).toBeVisible();
     const stream = await download.createReadStream();
     let csv = "";
     for await (const chunk of stream) csv += chunk.toString();
@@ -73,7 +74,7 @@ test("Admin views, filters, and exports activity while Staff is denied", async (
     for (const viewport of [{ width: 768, height: 1024 }, { width: 390, height: 740 }]) {
       await page.setViewportSize(viewport);
       await expect(page.getByRole("heading", { name: "Activity Logs" })).toBeVisible();
-      await expect(page.getByRole("link", { name: "Export to CSV" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Export to CSV" })).toBeVisible();
       const overflow = await page.evaluate(() => {
         const tableWrap = document.querySelector("table")?.parentElement;
         return {

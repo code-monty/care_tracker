@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLogPage, listLogUsers, LOG_ACTIONS, LOG_PAGE_SIZE, parseLogFilters, parseLogPage } from "@/lib/data/activity-logs";
 import { activityDescription, formatLogDateTime, logActorName, logActorRole } from "@/lib/rules/activity-logs";
+import { ExportLogsButton } from "./export-logs-button";
 import styles from "./logs.module.css";
 
 export default async function AdminLogsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -24,7 +25,7 @@ export default async function AdminLogsPage({ searchParams }: { searchParams: Pr
   for (const [key, value] of Object.entries(filters)) if (value) exportQuery.set(key, value);
 
   return <main className={styles.page}>
-    <header className={styles.heading}><div><h1>Activity Logs</h1><p>Staff and Admin activity, newest first. Times are shown in Manila time.</p></div><a className={styles.export} href={`/api/export/logs?${exportQuery}`}>Export to CSV</a></header>
+    <header className={styles.heading}><div><h1>Activity Logs</h1><p>Staff and Admin activity, newest first. Times are shown in Manila time.</p></div><ExportLogsButton exportUrl={`/api/export/logs?${exportQuery}`} /></header>
     <section className={styles.panel} aria-label="Activity history">
       <form className={styles.filters} method="get" action="/admin/logs">
         <label>From<input type="date" name="from" defaultValue={filters.from} /></label>

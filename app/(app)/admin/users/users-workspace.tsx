@@ -4,12 +4,14 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Search, Plus, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { createUserAccount, resetUserPassword, setUserStatus, updateUserAccount, type AccountRow } from "@/lib/actions/admin-users";
+import { useToast } from "@/components/toast-provider";
 import styles from "./users.module.css";
 
 const pageSize = 10;
 
 export function UsersWorkspace({ accounts, currentUserId }: { accounts: AccountRow[]; currentUserId: string }) {
   const router = useRouter();
+  const { showToast } = useToast();
   const [query, setQuery] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -21,7 +23,6 @@ export function UsersWorkspace({ accounts, currentUserId }: { accounts: AccountR
   const [role, setRole] = useState<AccountRow["role"]>("staff");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
   const returnFocus = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -77,7 +78,7 @@ export function UsersWorkspace({ accounts, currentUserId }: { accounts: AccountR
         : await updateUserAccount({ id: editing?.id, fullName, email, role });
       if (result.error) { setError(result.error); return; }
       setMode(null);
-      setNotice(mode === "create" ? "Account created. A temporary password was sent to the user's registered email." : "Account saved.");
+      showToast(mode === "create" ? "Account created. A temporary password was sent to the user's registered email." : "User updated successfully.");
       router.refresh();
     } catch { setError("Unable to save account. Please try again."); }
     finally { setBusy(false); }
@@ -86,22 +87,25 @@ export function UsersWorkspace({ accounts, currentUserId }: { accounts: AccountR
     const next = account.status === "active" ? "disabled" : "active";
     const label = account.status === "pending" ? "approve" : next === "disabled" ? "deactivate" : "reactivate";
     if (!window.confirm(`${label[0].toUpperCase()}${label.slice(1)} ${account.full_name ?? account.email}?`)) return;
-    setBusy(true); setError(""); setNotice("");
+    setBusy(true); setError("");
     try {
       const result = await setUserStatus({ id: account.id, status: next });
       if (result.error) setError(result.error);
-      else { setNotice(`Account ${label === "approve" ? "approved" : next === "disabled" ? "deactivated" : "reactivated"}.`); router.refresh(); }
+      else {
+        showToast(label === "approve" ? "User account approved." : next === "disabled" ? "User account deactivated." : "User account reactivated.");
+        router.refresh();
+      }
     } catch { setError("Unable to change account status."); }
     finally { setBusy(false); }
   }
   async function resetPassword(account: AccountRow) {
     returnFocus.current = document.activeElement as HTMLElement;
     if (!window.confirm(`Reset ${account.full_name ?? account.email}'s password? Their current password will stop working and a temporary password will be sent to their registered email.`)) return;
-    setBusy(true); setError(""); setNotice("");
+    setBusy(true); setError("");
     try {
       const result = await resetUserPassword(account.id);
       if (result.error) setError(result.error);
-      else { setNotice("Temporary password sent to the user's registered email."); router.refresh(); }
+      else { showToast("Temporary password sent to the user's registered email."); router.refresh(); }
     } catch { setError("Unable to reset password."); }
     finally { setBusy(false); }
   }
@@ -109,7 +113,6 @@ export function UsersWorkspace({ accounts, currentUserId }: { accounts: AccountR
   return <main className={styles.page}>
     <header className={styles.heading}><div><h1>Users</h1><p>Manage access to CareTracker.</p></div><button type="button" className={styles.primary} onClick={openCreate}><Plus size={18} aria-hidden="true" /> Add user</button></header>
     {error && !mode && <p role="alert" className={styles.error}>{error}</p>}
-    {notice && <p role="status" className={styles.notice}>{notice}</p>}
     <section className={styles.panel} aria-label="User accounts">
       <div className={styles.filters}>
         <label className={styles.search}><Search size={18} aria-hidden="true" /><span className={styles.srOnly}>Search users</span><input value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder="Search name or email" /></label>
