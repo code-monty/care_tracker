@@ -100,7 +100,7 @@ Only variables prefixed `NEXT_PUBLIC_` may reach the browser. Everything else st
   /(app)/settings                                 # Personal settings for Secretary/Staff; Admin redirects to /admin/settings
   /(app)/admin/users, /logs, /settings, /backup   # Admin only; /admin/settings also shows the shared personal controls
   /queue/display                 # token-gated, read-only
-  /api/export/...                # route handlers: client .txt, log .csv
+  /api/export/...                # route handlers: clients, attorneys, appointments, and activity logs .csv
 /components                      # UI components
 /lib
   /supabase                      # server + browser client factories

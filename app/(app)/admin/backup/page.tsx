@@ -1,10 +1,7 @@
-import styles from "./backup.module.css";
+import { getBackupStatusSummary } from "@/lib/data/backup";
+import BackupWorkspace from "./backup-workspace";
 
-export default function AdminBackupPage() {
-  return (
-    <main className={styles.page}>
-      <h1>Backup</h1>
-      <p>Coming soon.</p>
-    </main>
-  );
+export default async function AdminBackupPage() {
+  const { lastExports } = await getBackupStatusSummary();
+  return <BackupWorkspace initialLastExports={lastExports} />;
 }

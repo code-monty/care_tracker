@@ -24,7 +24,7 @@ export function PageSkeleton({ kind, label = "Loading page" }: { kind: SkeletonK
       {table && <Panel wide><div className={styles.toolbar}><Bar width="long" /><Bar width="short" /></div><Table rows={kind === "logs" ? 7 : 5} /></Panel>}
       {kind === "detail" && <><div className={styles.detailHeading}><Bar width="short" /><Bar width="medium" /></div><div className={styles.columns}><Panel><div className={styles.fieldGrid}>{Array.from({ length: 6 }, (_, index) => <div key={index}><Bar width="short" /><Bar width="medium" /></div>)}</div></Panel><Panel><div className={styles.fieldGrid}>{Array.from({ length: 4 }, (_, index) => <div key={index}><Bar width="short" /><Bar width="medium" /></div>)}</div></Panel></div><Panel wide><Table rows={3} /></Panel></>}
       {kind === "settings" && <div className={styles.columns}><Panel><div className={styles.fields}>{Array.from({ length: 3 }, (_, index) => <div key={index}><Bar width="short" /><span className={styles.input} /></div>)}</div></Panel><Panel><div className={styles.fields}>{Array.from({ length: 2 }, (_, index) => <div key={index}><Bar width="short" /><span className={styles.input} /></div>)}</div></Panel></div>}
-      {kind === "backup" && <Panel><Bar width="short" /></Panel>}
+      {kind === "backup" && <><div className={styles.bannerSkeleton}><Bar width="long" /></div><Panel wide><div className={styles.backupGrid}>{Array.from({ length: 3 }, (_, index) => <div key={index} className={styles.backupCard}><Bar width="short" /><Bar width="long" /><Bar width="medium" /><span className={styles.input} /></div>)}</div></Panel></>}
     </div>
   </main>;
 }

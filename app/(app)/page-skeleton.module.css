@@ -32,6 +32,11 @@
 .fieldGrid .bar { width: 75%; }
 .fields { display: grid; gap: 1.5rem; margin-top: .5rem; }
 .input { width: 100%; height: 42px; }
+.bannerSkeleton { margin-bottom: 1.5rem; padding: 1.1rem 1.4rem; border: 1px solid #334155; border-radius: .75rem; background: #1b2536; }
+:global(html[data-theme="light"]) .bannerSkeleton { border-color: #e2e8f0; background: #fff; }
+.backupGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: .5rem; }
+.backupCard { display: grid; gap: .85rem; padding: 1.1rem; border: 1px solid #334155; border-radius: .75rem; }
+:global(html[data-theme="light"]) .backupCard { border-color: #e2e8f0; }
 @keyframes pulse { 50% { opacity: .5; } }
-@media (max-width: 767px) { .page { min-height: calc(100dvh - 132px); padding: 1rem; } .columns { grid-template-columns: 1fr; gap: 1rem; } .panel { padding: 1rem; } .table { gap: .7rem; } .tableHead { display: none; } .tableRow { grid-template-columns: 1fr 1fr; gap: .9rem; min-height: 5.5rem; padding: .8rem; border: 1px solid #334155; border-radius: .65rem; } :global(html[data-theme="light"]) .tableRow { border-color: #e2e8f0; } .fieldGrid { gap: 1rem; } }
+@media (max-width: 767px) { .page { min-height: calc(100dvh - 132px); padding: 1rem; } .columns, .backupGrid { grid-template-columns: 1fr; gap: 1rem; } .panel { padding: 1rem; } .table { gap: .7rem; } .tableHead { display: none; } .tableRow { grid-template-columns: 1fr 1fr; gap: .9rem; min-height: 5.5rem; padding: .8rem; border: 1px solid #334155; border-radius: .65rem; } :global(html[data-theme="light"]) .tableRow { border-color: #e2e8f0; } .fieldGrid { gap: 1rem; } }
 @media (prefers-reduced-motion: reduce) { .bar, .circle, .input { animation: none; } }

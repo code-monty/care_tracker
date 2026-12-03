@@ -13,6 +13,9 @@ export function activityDescription(row: Pick<LogRow, "action" | "entity_type">)
   if (row.action === "status_change" && row.entity_type === "tasks") return "Changed task review status";
   if (row.action === "status_change" && row.entity_type === "client_procedures") return "Reopened client procedure";
   if (row.action === "status_change") return `Changed ${nouns[row.entity_type ?? ""] ?? "record"} status`;
+  if (row.action === "export" && row.entity_type === "clients") return "Exported clients CSV";
+  if (row.action === "export" && row.entity_type === "attorneys") return "Exported attorneys CSV";
+  if (row.action === "export" && row.entity_type === "appointments") return "Exported appointments CSV";
   const verb = verbs[row.action] ?? "Changed";
   const noun = row.entity_type === "activity_log" ? "activity logs" : nouns[row.entity_type ?? ""] ?? "record";
   return `${verb} ${noun}`;

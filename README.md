@@ -125,6 +125,12 @@ supabase test db                        # run pgTAP tests against the reset data
 
 Every new table must ship with Row Level Security enabled (default deny) and a corresponding pgTAP test in the same migration PR.
 
+## Admin CSV backups (`/admin/backup`)
+
+Active Admins can open `/admin/backup` to download UTF-8 CSV backups of **Clients** (with respondent and assigned attorney details), **Attorneys** (with linked-client counts), and **Appointments** (with `Asia/Manila` dates and times). Each export includes both active and archived records (marked with an `Archived` column) and writes a metadata-only `export` event to Activity Logs (`activity_log`).
+
+The page tracks the latest CSV export timestamps and warns with `No export in 1 week` (`OVERDUE (>1 WEEK)`) whenever none of the three datasets has been exported in the last 7 days; exporting any dataset updates the status to `Exported within 1 week` (`UP TO DATE`). These CSV exports complement—and do not replace—the encrypted full-database backup procedure below.
+
 ## Manual backups (interim — SARD v1.3)
 
 The cloud project is on Supabase's **free tier**, which has no automated downloadable backups or point-in-time recovery. Until HLT upgrades to a paid plan, backups are manual:

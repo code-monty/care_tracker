@@ -13,6 +13,10 @@ describe("activity log presentation", () => {
     expect(activityDescription({ action: "create", entity_type: "client_sessions" })).toBe("Added session date");
     expect(activityDescription({ action: "update", entity_type: "client_sessions" })).toBe("Updated session date");
     expect(activityDescription({ action: "delete", entity_type: "client_sessions" })).toBe("Deleted session date");
+    expect(activityDescription({ action: "export", entity_type: "clients" })).toBe("Exported clients CSV");
+    expect(activityDescription({ action: "export", entity_type: "attorneys" })).toBe("Exported attorneys CSV");
+    expect(activityDescription({ action: "export", entity_type: "appointments" })).toBe("Exported appointments CSV");
+    expect(activityDescription({ action: "export", entity_type: "activity_log" })).toBe("Exported activity logs");
   });
   it("shows Manila time in 12-hour format without seconds", () => {
     expect(formatLogDateTime("2026-10-28T05:53:03.123Z").time).toBe("1:53 PM");
