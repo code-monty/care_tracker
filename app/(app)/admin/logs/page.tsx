@@ -25,7 +25,7 @@ export default async function AdminLogsPage({ searchParams }: { searchParams: Pr
   for (const [key, value] of Object.entries(filters)) if (value) exportQuery.set(key, value);
 
   return <main className={styles.page}>
-    <header className={styles.heading}><div><h1>Activity Logs</h1><p>Staff and Admin activity, newest first. Times are shown in Manila time.</p></div><ExportLogsButton exportUrl={`/api/export/logs?${exportQuery}`} /></header>
+    <header className={styles.heading}><div><h1>Activity Logs</h1><p>Staff and Admin activity, newest first. </p></div><ExportLogsButton exportUrl={`/api/export/logs?${exportQuery}`} /></header>
     <section className={styles.panel} aria-label="Activity history">
       <form className={styles.filters} method="get" action="/admin/logs">
         <label>From<input type="date" name="from" defaultValue={filters.from} /></label>

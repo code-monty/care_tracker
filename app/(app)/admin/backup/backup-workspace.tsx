@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, CheckCircle2, ShieldCheck } from "lucide-react";
+import { AlertCircle, CheckCircle2 } from "lucide-react";
 import { useToast } from "@/components/toast-provider";
 import {
   computeBackupStatus,
@@ -100,7 +100,7 @@ export default function BackupWorkspace({ initialLastExports }: { initialLastExp
       <header className={styles.heading}>
         <div>
           <h1>Backup</h1>
-          <p>Export client, attorney, and appointment records as CSV (Asia/Manila).</p>
+          <p>Export client, attorney, and appointment records as CSV.</p>
         </div>
         <div
           className={`${styles.stateBadge} ${status.isOverdue ? styles.stateOverdue : styles.stateHealthy}`}
@@ -123,7 +123,7 @@ export default function BackupWorkspace({ initialLastExports }: { initialLastExp
           <p>
             {status.isOverdue
               ? "No CSV export recorded in the last 7 days. Export your records below to keep an up-to-date backup copy."
-              : `Latest CSV export recorded on ${formatBackupTimestamp(status.latestExportAt)} (Asia/Manila).`}
+              : `Latest CSV export recorded on ${formatBackupTimestamp(status.latestExportAt)}.`}
           </p>
         </div>
         <span className={styles.bannerPill}>{status.badgeLabel}</span>
@@ -135,10 +135,6 @@ export default function BackupWorkspace({ initialLastExports }: { initialLastExp
             <h2 id="csv-exports-heading">CSV Exports</h2>
             <p>All exports are recorded in Activity Logs.</p>
           </div>
-          <span className={styles.privacyPill}>
-            <ShieldCheck size={14} aria-hidden="true" />
-            RA 10173 · Handle securely
-          </span>
         </div>
 
         {error && (

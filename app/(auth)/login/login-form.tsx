@@ -96,7 +96,7 @@ export function LoginForm({ googleError }: { googleError: boolean }) {
         <div className={styles.rememberRow}>
           <label className={styles.rememberLabel}>
             <input type="checkbox" disabled={busy} checked={rememberWorkstation} onChange={(event) => setRememberWorkstation(event.target.checked)} />
-            <span>Remember this workstation for 1 day</span>
+            <span>Remember this account for 1 day</span>
           </label>
         </div>
 

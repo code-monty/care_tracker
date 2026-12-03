@@ -179,7 +179,7 @@ export default function AppointmentsWorkspace({ initialAppointments, canCreate, 
   return (
     <main className={styles.appointments}>
       <header className={styles.pageHeader}>
-        <div><h1>Appointments</h1><p>Review and organize client appointments across list and calendar views.</p></div>
+        <div><h1>Appointments</h1><p>Review and organize client appointments.</p></div>
         {canCreate && <button type="button" className={styles.primaryButton} onClick={() => { setSlotError(""); setAdding(true); }}><Plus aria-hidden="true" size={18} /> Add Appointment</button>}
       </header>
 

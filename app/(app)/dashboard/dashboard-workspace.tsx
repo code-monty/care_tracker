@@ -29,7 +29,7 @@ export default function DashboardWorkspace({ initialDate, initialCount, initialA
     <main className={styles.dashboard}>
       <div className={styles.topBar}>
         <h1>Dashboard</h1>
-        <p>HLT Psychological Services &bull; Client &amp; Attorney Monitoring Workstation</p>
+        <p>Client &amp; Attorney Monitoring</p>
       </div>
 
       <Link href="/clients" className={styles.clientCard} aria-label="View current active clients">

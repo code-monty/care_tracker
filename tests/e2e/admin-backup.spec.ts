@@ -194,7 +194,8 @@ test("Admin exports clients, attorneys, and appointments CSVs while Secretary an
     await signInAs(page, adminEmail, password, adminId, env.STEP_UP_SECRET);
     await page.goto("/admin/backup", { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { name: "Backup", exact: true })).toBeVisible();
-    await expect(page.getByText("RA 10173 · Handle securely")).toBeVisible();
+    await expect(page.getByText("Asia/Manila")).toHaveCount(0);
+    await expect(page.getByText("RA 10173 · Handle securely")).toHaveCount(0);
 
     const clientsDownloadPromise = page.waitForEvent("download");
     await page.getByRole("button", { name: "Export Clients CSV" }).click();
