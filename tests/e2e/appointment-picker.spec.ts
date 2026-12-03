@@ -64,6 +64,8 @@ test("appointment client browsing and in-place Other reason", async ({ page }) =
   await page.context().addCookies([{ name: "step_up", value: `${payload}.${signature}`, url: "http://localhost:3000", httpOnly: true, sameSite: "Lax" }]);
 
   await page.goto("/appointments");
+  await expect(page.getByRole("combobox", { name: "Filter by date" })).toHaveValue("all");
+  await page.getByRole("combobox", { name: "Filter by date" }).selectOption("today");
   await page.getByRole("button", { name: "Add Appointment" }).first().click();
   const add = page.getByRole("dialog", { name: "Add appointment" });
   const dateInput = add.locator('input[name="date"]');

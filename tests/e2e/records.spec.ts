@@ -106,8 +106,11 @@ test("saved clients and appointments survive reload and appear on dashboard", as
   const attorneyOption = page.getByRole("option", { name: new RegExp(`Fake Attorney ${suffix}`) });
   await expect(attorneyOption).toBeVisible();
   const attorneyInputBox = await attorneySearch.boundingBox();
+  const attorneySearchBox = await attorneySearch.locator("..").boundingBox();
+  const attorneyListBox = await attorneyList.boundingBox();
   const attorneyOptionBox = await attorneyOption.boundingBox();
   expect(attorneyInputBox && attorneyOptionBox && attorneyOptionBox.y + attorneyOptionBox.height <= attorneyInputBox.y).toBeTruthy();
+  expect(attorneySearchBox && attorneyListBox && Math.abs(attorneyListBox.x - attorneySearchBox.x) <= 2 && Math.abs(attorneyListBox.width - attorneySearchBox.width) <= 2).toBeTruthy();
   const clientDialogBox = await page.getByRole("dialog", { name: "Add New Client" }).boundingBox();
   expect(clientDialogBox && attorneyOptionBox && attorneyOptionBox.y >= clientDialogBox.y).toBeTruthy();
   await expect(attorneySearch).toHaveCSS("outline-style", "none");
@@ -130,8 +133,11 @@ test("saved clients and appointments survive reload and appear on dashboard", as
   const desktopAttorneyOption = page.getByRole("option", { name: new RegExp(`Fake Attorney ${suffix}`) });
   await expect(desktopAttorneyOption).toBeVisible();
   const desktopInputBox = await desktopAttorneySearch.boundingBox();
+  const desktopSearchBox = await desktopAttorneySearch.locator("..").boundingBox();
+  const desktopListBox = await page.getByRole("listbox", { name: "Select attorney matches" }).boundingBox();
   const desktopOptionBox = await desktopAttorneyOption.boundingBox();
   expect(desktopInputBox && desktopOptionBox && desktopOptionBox.y + desktopOptionBox.height <= desktopInputBox.y).toBeTruthy();
+  expect(desktopSearchBox && desktopListBox && Math.abs(desktopListBox.x - desktopSearchBox.x) <= 2 && Math.abs(desktopListBox.width - desktopSearchBox.width) <= 2).toBeTruthy();
   await page.getByRole("button", { name: "Close Add New Client" }).click();
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.reload();

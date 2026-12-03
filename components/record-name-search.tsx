@@ -61,10 +61,28 @@ export default function RecordNameSearch({ kind, label, value, onChange, autoFoc
       popup.style.bottom = `${window.innerHeight - input.top + 8}px`;
       popup.style.maxHeight = `${Math.max(0, Math.min(240, input.top - bounds.top - 16))}px`;
     };
+    const popupEl = popupRef.current;
+    if (popupEl && "showPopover" in popupEl && typeof popupEl.showPopover === "function") {
+      try {
+        if (!popupEl.matches(":popover-open")) popupEl.showPopover();
+      } catch {
+        // Fallback to standard fixed positioning if top-layer promotion is unavailable.
+      }
+    }
     update();
     body?.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
-    return () => { body?.removeEventListener("scroll", update); window.removeEventListener("resize", update); };
+    return () => {
+      body?.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      if (popupEl && "hidePopover" in popupEl && typeof popupEl.hidePopover === "function") {
+        try {
+          if (popupEl.matches(":popover-open")) popupEl.hidePopover();
+        } catch {
+          // Ignore if already hidden.
+        }
+      }
+    };
   }, [kind, open, query, value]);
 
   function choose(match: NameMatch) {
@@ -75,7 +93,7 @@ export default function RecordNameSearch({ kind, label, value, onChange, autoFoc
     inputRef.current?.focus();
   }
 
-  const options = open && !value && query.trim() && <div ref={popupRef} className={`${styles.popup} ${kind === "attorney" ? styles.popupOverlay : ""}`} id={`${id}-options`} role="listbox" aria-label={`${label} matches`}>
+  const options = open && !value && query.trim() && <div ref={popupRef} popover={kind === "attorney" ? "manual" : undefined} className={`${styles.popup} ${kind === "attorney" ? styles.popupOverlay : ""}`} id={`${id}-options`} role="listbox" aria-label={`${label} matches`}>
     {loading ? <p role="status">Searching…</p> : error ? <p role="status">Search failed. Edit the name to retry.</p> : matches.length ? matches.map((match, index) => <button id={`${id}-option-${index}`} type="button" role="option" aria-selected={index === active} className={styles.option} key={match.id} onMouseDown={(event) => event.preventDefault()} onClick={() => choose(match)}><strong>{match.name}</strong><small>{match.detail}</small></button>) : <p role="status">No matching {kind}s.</p>}
   </div>;
   return <div className={styles.field}>
