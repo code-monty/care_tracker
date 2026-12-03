@@ -17,6 +17,8 @@ import {
 } from "@/lib/rules/sessions";
 import { useConfirm } from "@/components/confirm-provider";
 import { useToast } from "@/components/toast-provider";
+import DateCalendar from "@/components/date-calendar";
+import { parseIsoDate } from "@/lib/rules/date-calendar";
 import styles from "./client-sessions.module.css";
 
 const sessionDateFormat = new Intl.DateTimeFormat("en-US", {
@@ -69,6 +71,10 @@ function SessionDialog({
     }
     if (!date) {
       setLocalError("Select a session date.");
+      return;
+    }
+    if (!parseIsoDate(date)) {
+      setLocalError("Select a valid date.");
       return;
     }
     setLocalError("");
@@ -143,15 +149,19 @@ function SessionDialog({
           </label>
         )}
 
-        <label className={styles.field}>
-          <span>Date</span>
-          <input
-            type="date"
+        <div className={styles.field}>
+          <label htmlFor="client-session-date">Date</label>
+          <DateCalendar
+            id="client-session-date"
+            calendarLabel="Session"
             value={date}
-            onChange={(event) => setDate(event.target.value)}
+            onChange={(nextValue) => {
+              setDate(nextValue);
+              setLocalError("");
+            }}
             required
           />
-        </label>
+        </div>
 
         {displayedError && (
           <p className={styles.dialogError} role="alert">

@@ -116,27 +116,9 @@
   line-height: 1.4;
 }
 
-.dateInput {
+.dateFieldWrap {
   width: 100%;
-  max-width: 10.5rem;
-  min-height: 2.35rem;
-  padding: .4rem .6rem;
-  border: 1px solid var(--line);
-  border-radius: .55rem;
-  color: var(--text);
-  background: color-mix(in srgb, var(--surface) 88%, var(--hover));
-  color-scheme: dark;
-  font-size: .82rem;
-  font-variant-numeric: tabular-nums;
-}
-
-:global([data-theme="light"]) .dateInput {
-  color-scheme: light;
-}
-
-.dateInput:disabled {
-  opacity: .6;
-  cursor: not-allowed;
+  max-width: 11.25rem;
 }
 
 .readOnlyDate,

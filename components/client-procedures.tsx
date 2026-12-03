@@ -16,6 +16,7 @@ import {
 import { canEditProcedureTracking, canManageProcedureNote } from "@/lib/rules/procedures";
 import { useConfirm } from "@/components/confirm-provider";
 import { useToast } from "@/components/toast-provider";
+import DateCalendar from "@/components/date-calendar";
 import styles from "./client-procedures.module.css";
 
 const displayDateFormat = new Intl.DateTimeFormat("en-PH", {
@@ -278,21 +279,22 @@ export default function ClientProcedures({ clientId }: { clientId: string }) {
 
                     <td data-label="Date Created" className={styles.dateCell}>
                       {canEditTracking ? (
-                        <input
-                          type="date"
-                          className={styles.dateInput}
-                          aria-label={`Date created for ${proc.name}`}
-                          value={draftDate}
-                          disabled={dateBusy}
-                          onChange={(event) => {
-                            const nextValue = event.target.value;
-                            setDateDrafts((current) => ({ ...current, [proc.id]: nextValue }));
-                            if (isCommitReadyDate(nextValue)) {
-                              void commitDateCreated(proc, nextValue);
-                            }
-                          }}
-                          onBlur={(event) => void commitDateCreated(proc, event.target.value)}
-                        />
+                        <div className={styles.dateFieldWrap}>
+                          <DateCalendar
+                            variant="compact"
+                            calendarLabel={proc.name}
+                            aria-label={`Date created for ${proc.name}`}
+                            value={draftDate}
+                            disabled={dateBusy}
+                            onChange={(nextValue) => {
+                              setDateDrafts((current) => ({ ...current, [proc.id]: nextValue }));
+                              if (isCommitReadyDate(nextValue)) {
+                                void commitDateCreated(proc, nextValue);
+                              }
+                            }}
+                            onBlur={(currentValue) => void commitDateCreated(proc, currentValue)}
+                          />
+                        </div>
                       ) : (
                         <span className={styles.readOnlyDate}>
                           {proc.dateCreated ? formatProcedureDate(proc.dateCreated) : "—"}

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { UserPlus, X } from "lucide-react";
 import { addClientSchema, ageFromBirthdate, clientFieldSchemas, latestBirthdateForAgeOne, sexOptions, type ClientField, type ClientInput } from "@/lib/validation/client";
 import RecordNameSearch from "@/components/record-name-search";
+import DateCalendar from "@/components/date-calendar";
 import type { NameMatch } from "@/lib/actions/records";
 import styles from "./clients.module.css";
 
@@ -67,7 +68,26 @@ export default function AddClientDialog({ onSave, existingClients, attorneys }: 
     };
     return <div className={styles.formField} key={key}>
       <label htmlFor={id}>{label}{required && <> <span aria-hidden="true">*</span></>}</label>
-      {options.multiline ? <textarea {...shared} rows={2} placeholder={options.placeholder} /> : <input {...shared} type={options.type ?? "text"} placeholder={options.placeholder} autoFocus={options.autoFocus} max={options.type === "date" ? latestBirthdateForAgeOne() : undefined} />}
+      {options.multiline ? (
+        <textarea {...shared} rows={2} placeholder={options.placeholder} />
+      ) : options.type === "date" ? (
+        <DateCalendar
+          id={id}
+          calendarLabel={key.startsWith("petitioner") ? "Petitioner Birthdate" : "Respondent Birthdate"}
+          value={values[key]}
+          maxDate={latestBirthdateForAgeOne()}
+          required={required}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined}
+          onChange={(nextValue) => {
+            setValues((current) => ({ ...current, [key]: nextValue }));
+            setFormError("");
+          }}
+          onBlur={() => setTouched((current) => ({ ...current, [key]: true }))}
+        />
+      ) : (
+        <input {...shared} type={options.type ?? "text"} placeholder={options.placeholder} autoFocus={options.autoFocus} />
+      )}
       {error && <small className={styles.fieldError} id={`${id}-error`}>{error}</small>}
     </div>;
   }
